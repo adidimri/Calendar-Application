@@ -53,12 +53,9 @@
         app:weekLayoutBackgroundColor="@color/white"/>
 
 
-    <TextView
-        android:id="@+id/selected_date"
+    <ListView
+        android:id="@+id/listView"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:padding="@dimen/padding"
-        android:textAppearance="@style/Base.TextAppearance.AppCompat.Medium"
-        android:textColor="@color/color_grey"
-        android:textStyle="bold"/>
+        android:layout_height="wrap_content"/>
+
 </LinearLayout>

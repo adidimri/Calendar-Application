@@ -30,14 +30,12 @@ import java.util.Objects;
 
 public class MainActivity extends AppCompatActivity {
     CustomCalendarView calendarView;
-    private TextView selectedDateTv;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        selectedDateTv = (TextView) findViewById(R.id.selected_date);
 
         Toolbar toolbar = (Toolbar) findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
@@ -64,12 +62,7 @@ public class MainActivity extends AppCompatActivity {
             @SuppressLint("SetTextI18n")
             @Override
             public void onDateSelected(Date date) {
-                if (!CalendarUtils.isPastDay(date)) {
-                    SimpleDateFormat df = new SimpleDateFormat("dd-MM-yyyy", Locale.getDefault());
-                    selectedDateTv.setText(String.format("Selected date is %s" , df.format(date)));
-                } else {
-                    selectedDateTv.setText("Selected date is disabled!");
-                }
+                if (!CalendarUtils.isPastDay(date)) {}
             }
 
             @Override
@@ -85,15 +78,21 @@ public class MainActivity extends AppCompatActivity {
         decorators.add(new DisabledColorDecorator());
         calendarView.setDecorators(decorators);
         calendarView.refreshCalendar(currentCalendar);
+
+        ListView listView = findViewById(R.id.listView);
+
+        // Create the list of notes
+        List<Note> notes = new ArrayList<>();
+        notes.add(new Note("בורגר", "95"));
+        notes.add(new Note("כושר", "88"));
+        notes.add(new Note("דיג", "92"));
+        notes.add(new Note("עדן", "85"));
+        notes.add(new Note("רופלקופטר", "100"));
+
+        // Set adapter
+        NoteAdapter adapter = new NoteAdapter(this, notes);
+        listView.setAdapter(adapter);
     }
 
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        // handle arrow click here
-        if (item.getItemId() == android.R.id.home) {
-            finish(); // close this activity and return to preview activity (if there is any)
-        }
-        return super.onOptionsItemSelected(item);
-    }
 
 }
