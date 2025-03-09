@@ -1,5 +1,6 @@
 package com.stacktips.calendar;
 
+import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -11,53 +12,88 @@ import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.ListView;
+import android.widget.TextView;
+import android.widget.Toast;
 
-public class MainActivity extends AppCompatActivity implements AdapterView.OnItemClickListener {
+import com.stacktips.view.CalendarListener;
+import com.stacktips.view.CustomCalendarView;
+import com.stacktips.view.DayDecorator;
+import com.stacktips.view.utils.CalendarUtils;
 
-    private ListView listView;
-    private String[] listData;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
+
+public class MainActivity extends AppCompatActivity {
+    CustomCalendarView calendarView;
+    private TextView selectedDateTv;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+
+        selectedDateTv = (TextView) findViewById(R.id.selected_date);
+
         Toolbar toolbar = (Toolbar) findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
+        Objects.requireNonNull(getSupportActionBar()).setDisplayHomeAsUpEnabled(false);
+        getSupportActionBar().setDisplayShowHomeEnabled(false);
 
-        listData = getResources().getStringArray(R.array.calendar_demos);
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, R.layout.simple_list_item, R.id.textView, listData);
+        //Initialize CustomCalendarView from layout
+        calendarView = (CustomCalendarView) findViewById(R.id.calendar_view);
 
-        listView = (ListView) findViewById(R.id.demo_list);
-        listView.setAdapter(adapter);
-        listView.setOnItemClickListener(this);
-    }
+        //Initialize calendar with date
+        Calendar currentCalendar = Calendar.getInstance(Locale.getDefault());
 
-    @Override
-    public boolean onCreateOptionsMenu(Menu menu) {
-        // Inflate the menu; this adds items to the action bar if it is present.
-        getMenuInflater().inflate(R.menu.menu_main, menu);
-        return true;
+        //Show monday as first date of week
+        calendarView.setFirstDayOfWeek(Calendar.SUNDAY);
+
+        //Show/hide overflow days of a month
+        calendarView.setShowOverflowDate(false);
+
+        //call refreshCalendar to update calendar the view
+        calendarView.refreshCalendar(currentCalendar);
+
+        //Handling custom calendar events
+        calendarView.setCalendarListener(new CalendarListener() {
+            @SuppressLint("SetTextI18n")
+            @Override
+            public void onDateSelected(Date date) {
+                if (!CalendarUtils.isPastDay(date)) {
+                    SimpleDateFormat df = new SimpleDateFormat("dd-MM-yyyy", Locale.getDefault());
+                    selectedDateTv.setText(String.format("Selected date is %s" , df.format(date)));
+                } else {
+                    selectedDateTv.setText("Selected date is disabled!");
+                }
+            }
+
+            @Override
+            public void onMonthChanged(Date date) {
+                SimpleDateFormat df = new SimpleDateFormat("MM-yyyy", Locale.getDefault());
+                Toast.makeText(MainActivity.this, df.format(date), Toast.LENGTH_SHORT).show();
+            }
+        });
+
+
+        //adding calendar day decorators
+        List<DayDecorator> decorators = new ArrayList<>();
+        decorators.add(new DisabledColorDecorator());
+        calendarView.setDecorators(decorators);
+        calendarView.refreshCalendar(currentCalendar);
     }
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        if (item.getItemId() == R.id.action_about) {
-            Intent intent = new Intent(Intent.ACTION_VIEW);
-            intent.setData(Uri.parse("http://stacktips.com"));
-            startActivity(intent);
+        // handle arrow click here
+        if (item.getItemId() == android.R.id.home) {
+            finish(); // close this activity and return to preview activity (if there is any)
         }
         return super.onOptionsItemSelected(item);
     }
 
-    @Override
-    public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
-        final String selectedValue = listData[position];
-        if (selectedValue.equals(getString(R.string.simple_calendar))) {
-            startActivity(new Intent(this, SimpleCalendarActivity.class));
-        } else if (selectedValue.equals(getString(R.string.calendar_day_decorator))) {
-            startActivity(new Intent(this, CalendarDayDecoratorActivity.class));
-        } else if (selectedValue.equals(getString(R.string.customizing_custom_calendar))) {
-            startActivity(new Intent(this, CustomisedCalendarActivity.class));
-        }
-    }
 }

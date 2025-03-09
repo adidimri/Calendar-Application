@@ -1,5 +1,7 @@
 package com.stacktips.view;
 
+import static android.text.TextUtils.split;
+
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.res.TypedArray;
@@ -173,7 +175,7 @@ public class CustomCalendarView extends LinearLayout {
         for (int i = 1; i < weekDaysArray.length; i++) {
             dayOfTheWeekString = weekDaysArray[i];
             if (dayOfTheWeekString.length() > 3) {
-                dayOfTheWeekString = dayOfTheWeekString.substring(0, 3).toUpperCase();
+                dayOfTheWeekString = dayOfTheWeekString.split(" ")[1].toUpperCase();
             }
 
             dayOfWeek = (TextView) view.findViewWithTag(DAY_OF_WEEK + getWeekIndex(i, currentCalendar));
