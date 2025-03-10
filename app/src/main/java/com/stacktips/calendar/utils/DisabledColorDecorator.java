@@ -1,4 +1,4 @@
-package com.stacktips.calendar;
+package com.stacktips.calendar.utils;
 
 import android.graphics.Color;
 

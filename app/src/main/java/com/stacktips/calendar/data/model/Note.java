@@ -1,4 +1,4 @@
-package com.stacktips.calendar;
+package com.stacktips.calendar.data.model;
 
 public class Note {
     private String name;

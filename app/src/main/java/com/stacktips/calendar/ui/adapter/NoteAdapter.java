@@ -1,4 +1,4 @@
-package com.stacktips.calendar;
+package com.stacktips.calendar.ui.adapter;
 
 import android.content.Context;
 import android.graphics.Color;
@@ -8,9 +8,11 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.app.AlertDialog;
+
+import com.stacktips.calendar.R;
+import com.stacktips.calendar.data.model.Note;
 
 import java.util.List;
 

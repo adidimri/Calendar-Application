@@ -24,7 +24,7 @@
     android:background="@color/bg_color"
     android:fitsSystemWindows="true"
     android:orientation="vertical"
-    tools:context="com.stacktips.calendar.MainActivity">
+    tools:context="com.stacktips.calendar.ui.view.MainActivity">
 
     <android.support.v7.widget.Toolbar
         android:id="@+id/toolbar"
