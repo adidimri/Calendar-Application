@@ -14,6 +14,7 @@ import android.app.AlertDialog;
 import com.stacktips.calendar.R;
 import com.stacktips.calendar.data.model.Note;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class NoteAdapter extends ArrayAdapter<Note> {
@@ -22,6 +23,12 @@ public class NoteAdapter extends ArrayAdapter<Note> {
     public NoteAdapter(Context context, List<Note> notes) {
         super(context, 0, notes);
         this.notes = notes;
+    }
+
+    public void updateNotes(List<Note> newNotes) {
+        this.notes.clear();  // Clear existing data
+        this.notes.addAll(newNotes);  // Add new data
+        notifyDataSetChanged();  // Refresh ListView
     }
 
     @Override

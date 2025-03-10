@@ -14,11 +14,16 @@ public class NoteRepository {
 
     public NoteRepository() {
         // Initialize with some dummy data
-        notesList.add(new Note("First Note", "This is a sample note."));
+        List<Note> notes = new ArrayList<>();
+        notesList.add(new Note("בורגר", "95"));
+        notesList.add(new Note("כושר", "88"));
+        notesList.add(new Note("דיג", "92"));
+        notesList.add(new Note("עדן", "85"));
+        notesList.add(new Note("רופלקופטר", "100"));
         notesLiveData.setValue(notesList);
     }
 
-    public LiveData<List<Note>> getNotes() {
+    public MutableLiveData<List<Note>> getNotes() {
         return notesLiveData;
     }
 

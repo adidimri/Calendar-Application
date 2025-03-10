@@ -31,6 +31,7 @@ import java.util.Objects;
 public class MainActivity extends AppCompatActivity {
     CustomCalendarView calendarView;
     private NoteViewModel noteViewModel;
+    private NoteAdapter noteAdapter;
 
 
     @Override
@@ -83,17 +84,9 @@ public class MainActivity extends AppCompatActivity {
 
         ListView listView = findViewById(R.id.listView);
 
-        // Create the list of notes
-        List<Note> notes = new ArrayList<>();
-        notes.add(new Note("בורגר", "95"));
-        notes.add(new Note("כושר", "88"));
-        notes.add(new Note("דיג", "92"));
-        notes.add(new Note("עדן", "85"));
-        notes.add(new Note("רופלקופטר", "100"));
-
+        noteAdapter = new NoteAdapter(this, new ArrayList<>());
         // Set adapter
-        NoteAdapter adapter = new NoteAdapter(this, notes);
-        listView.setAdapter(adapter);
+        listView.setAdapter(noteAdapter);
 
         noteViewModel = new ViewModelProvider(this).get(NoteViewModel.class);
 
@@ -101,13 +94,8 @@ public class MainActivity extends AppCompatActivity {
         noteViewModel.getNotes().observe(this, new Observer<List<Note>>() {
             @Override
             public void onChanged(List<Note> notes) {
-                for (Note note : notes) {
-                    String a = "hey";
-                }
+                noteAdapter.updateNotes(notes);
             }
         });
-
     }
-
-
 }
