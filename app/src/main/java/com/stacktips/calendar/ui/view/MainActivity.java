@@ -2,11 +2,15 @@ package com.stacktips.calendar.ui.view;
 
 import android.annotation.SuppressLint;
 import android.os.Bundle;
-import android.support.v7.app.AppCompatActivity;
-import android.support.v7.widget.Toolbar;
 import android.widget.ListView;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
+import androidx.lifecycle.Observer;
+import androidx.lifecycle.ViewModelProvider;
+
+import com.stacktips.calendar.ui.viewmodel.NoteViewModel;
 import com.stacktips.calendar.utils.DisabledColorDecorator;
 import com.stacktips.calendar.R;
 import com.stacktips.calendar.data.model.Note;
@@ -26,6 +30,8 @@ import java.util.Objects;
 
 public class MainActivity extends AppCompatActivity {
     CustomCalendarView calendarView;
+    private NoteViewModel noteViewModel;
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -88,6 +94,19 @@ public class MainActivity extends AppCompatActivity {
         // Set adapter
         NoteAdapter adapter = new NoteAdapter(this, notes);
         listView.setAdapter(adapter);
+
+        noteViewModel = new ViewModelProvider(this).get(NoteViewModel.class);
+
+        // Observe LiveData
+        noteViewModel.getNotes().observe(this, new Observer<List<Note>>() {
+            @Override
+            public void onChanged(List<Note> notes) {
+                for (Note note : notes) {
+                    String a = "hey";
+                }
+            }
+        });
+
     }
 
 
