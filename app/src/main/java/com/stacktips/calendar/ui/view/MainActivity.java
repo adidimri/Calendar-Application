@@ -1,7 +1,9 @@
 package com.stacktips.calendar.ui.view;
 
 import android.annotation.SuppressLint;
+import android.graphics.Color;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -101,8 +103,8 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        // Add swipe-to-delete feature
-        new ItemTouchHelper(new ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT | ItemTouchHelper.RIGHT) {
+        // Add swipe-to-delete feature with visual feedback
+        new ItemTouchHelper(new ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.RIGHT) {  // Only RIGHT swipe
             @Override
             public boolean onMove(RecyclerView recyclerView, RecyclerView.ViewHolder viewHolder, RecyclerView.ViewHolder target) {
                 return false;
@@ -112,6 +114,26 @@ public class MainActivity extends AppCompatActivity {
             public void onSwiped(RecyclerView.ViewHolder viewHolder, int direction) {
                 int position = viewHolder.getAdapterPosition();
                 noteAdapter.removeItem(position);
+            }
+
+            @Override
+            public void onChildDraw(android.graphics.Canvas c, RecyclerView recyclerView, RecyclerView.ViewHolder viewHolder, float dX, float dY, int actionState, boolean isCurrentlyActive) {
+                super.onChildDraw(c, recyclerView, viewHolder, dX, dY, actionState, isCurrentlyActive);
+
+                View itemView = viewHolder.itemView;
+                NoteAdapter.NoteViewHolder holder = (NoteAdapter.NoteViewHolder) viewHolder;
+
+                // Get swipe progress
+                float swipeProgress = Math.abs(dX) / itemView.getWidth();
+
+                // Make the item change color and show delete label when swiped right
+                if (swipeProgress > 0.25f) {
+                    itemView.setBackgroundColor(Color.RED);  // Red background when more than 50% swiped
+                    holder.deleteLabel.setVisibility(View.VISIBLE);  // Show "Delete" label
+                } else {
+                    itemView.setBackgroundColor(Color.TRANSPARENT);  // Default background
+                    holder.deleteLabel.setVisibility(View.GONE);  // Hide "Delete" label
+                }
             }
         }).attachToRecyclerView(recyclerView);
     }

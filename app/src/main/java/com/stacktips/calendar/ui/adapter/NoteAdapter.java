@@ -73,13 +73,16 @@ public class NoteAdapter extends RecyclerView.Adapter<NoteAdapter.NoteViewHolder
     }
 
     // ViewHolder class
-    static class NoteViewHolder extends RecyclerView.ViewHolder {
-        TextView nameTextView, scoreTextView;
+    public static class NoteViewHolder extends RecyclerView.ViewHolder {
+        TextView nameTextView;
+        TextView scoreTextView;
+        public TextView deleteLabel;
 
         public NoteViewHolder(View itemView) {
             super(itemView);
             nameTextView = itemView.findViewById(R.id.note_name);
             scoreTextView = itemView.findViewById(R.id.note_score);
+            deleteLabel = itemView.findViewById(R.id.delete_label);
         }
     }
 
