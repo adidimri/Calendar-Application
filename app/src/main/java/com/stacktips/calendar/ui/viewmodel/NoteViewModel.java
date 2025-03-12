@@ -18,18 +18,18 @@ public class NoteViewModel extends ViewModel {
     public NoteViewModel() {
         noteRepository = new NoteRepository();
         notesLiveData = noteRepository.getNotes();
-        new Handler().postDelayed(new Runnable() {
-            @Override
-            public void run() {
-                // Create a new list of notes after 10 seconds
-                List<Note> updatedNotes = new ArrayList<>();
-                updatedNotes.add(new Note("עדי", "10"));
-                updatedNotes.add(new Note("המלך", "20"));
-
-                // Update LiveData with the new notes
-                notesLiveData.setValue(updatedNotes);
-            }
-        }, 10000); // 10 seconds (10,000 milliseconds)
+//        new Handler().postDelayed(new Runnable() {
+//            @Override
+//            public void run() {
+//                // Create a new list of notes after 10 seconds
+//                List<Note> updatedNotes = new ArrayList<>();
+//                updatedNotes.add(new Note("עדי", "10"));
+//                updatedNotes.add(new Note("המלך", "20"));
+//
+//                // Update LiveData with the new notes
+//                notesLiveData.setValue(updatedNotes);
+//            }
+//        }, 10000); // 10 seconds (10,000 milliseconds)
     }
 
     public LiveData<List<Note>> getNotes() {

@@ -2,13 +2,15 @@ package com.stacktips.calendar.ui.view;
 
 import android.annotation.SuppressLint;
 import android.os.Bundle;
-import android.widget.ListView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.ItemTouchHelper;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.stacktips.calendar.ui.viewmodel.NoteViewModel;
 import com.stacktips.calendar.utils.DisabledColorDecorator;
@@ -32,40 +34,41 @@ public class MainActivity extends AppCompatActivity {
     CustomCalendarView calendarView;
     private NoteViewModel noteViewModel;
     private NoteAdapter noteAdapter;
-
+    private RecyclerView recyclerView;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-
-        Toolbar toolbar = (Toolbar) findViewById(R.id.toolbar);
+        Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
         Objects.requireNonNull(getSupportActionBar()).setDisplayHomeAsUpEnabled(false);
         getSupportActionBar().setDisplayShowHomeEnabled(false);
 
-        //Initialize CustomCalendarView from layout
-        calendarView = (CustomCalendarView) findViewById(R.id.calendar_view);
+        // Initialize CustomCalendarView from layout
+        calendarView = findViewById(R.id.calendar_view);
 
-        //Initialize calendar with date
+        // Initialize calendar with date
         Calendar currentCalendar = Calendar.getInstance(Locale.getDefault());
 
-        //Show monday as first date of week
+        // Show Monday as the first day of the week
         calendarView.setFirstDayOfWeek(Calendar.SUNDAY);
 
-        //Show/hide overflow days of a month
+        // Show/hide overflow days of a month
         calendarView.setShowOverflowDate(false);
 
-        //call refreshCalendar to update calendar the view
+        // Call refreshCalendar to update the calendar view
         calendarView.refreshCalendar(currentCalendar);
 
-        //Handling custom calendar events
+        // Handling custom calendar events
         calendarView.setCalendarListener(new CalendarListener() {
             @SuppressLint("SetTextI18n")
             @Override
             public void onDateSelected(Date date) {
-                if (!CalendarUtils.isPastDay(date)) {}
+                if (!CalendarUtils.isPastDay(date)) {
+                    // Do something when a date is selected
+                }
             }
 
             @Override
@@ -75,27 +78,41 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-
-        //adding calendar day decorators
+        // Adding calendar day decorators
         List<DayDecorator> decorators = new ArrayList<>();
         decorators.add(new DisabledColorDecorator());
         calendarView.setDecorators(decorators);
         calendarView.refreshCalendar(currentCalendar);
 
-        ListView listView = findViewById(R.id.listView);
+        // Initialize RecyclerView
+        recyclerView = findViewById(R.id.recyclerView);
+        recyclerView.setLayoutManager(new LinearLayoutManager(this));
 
         noteAdapter = new NoteAdapter(this, new ArrayList<>());
-        // Set adapter
-        listView.setAdapter(noteAdapter);
+        recyclerView.setAdapter(noteAdapter);
 
         noteViewModel = new ViewModelProvider(this).get(NoteViewModel.class);
 
-        // Observe LiveData
+        // Observe LiveData from ViewModel
         noteViewModel.getNotes().observe(this, new Observer<List<Note>>() {
             @Override
             public void onChanged(List<Note> notes) {
                 noteAdapter.updateNotes(notes);
             }
         });
+
+        // Add swipe-to-delete feature
+        new ItemTouchHelper(new ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT | ItemTouchHelper.RIGHT) {
+            @Override
+            public boolean onMove(RecyclerView recyclerView, RecyclerView.ViewHolder viewHolder, RecyclerView.ViewHolder target) {
+                return false;
+            }
+
+            @Override
+            public void onSwiped(RecyclerView.ViewHolder viewHolder, int direction) {
+                int position = viewHolder.getAdapterPosition();
+                noteAdapter.removeItem(position);
+            }
+        }).attachToRecyclerView(recyclerView);
     }
 }
