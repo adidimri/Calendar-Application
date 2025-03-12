@@ -42,9 +42,11 @@ public class NoteAdapter extends RecyclerView.Adapter<NoteAdapter.NoteViewHolder
 
     @Override
     public void onBindViewHolder(@NonNull NoteViewHolder holder, int position) {
+        holder.deleteLabel.setVisibility(View.GONE);  // Hide delete label
+        holder.itemView.setBackgroundColor(Color.TRANSPARENT);
         Note note = notes.get(position);
         holder.nameTextView.setText(note.getName());
-        holder.scoreTextView.setText(note.getScore());
+        holder.scoreTextView.setText(String.valueOf(note.getScore()));
 
         // Handle click on name (edit note name)
         holder.nameTextView.setOnClickListener(v -> showEditDialog("Edit Note Name", note.getName(), newName -> {
@@ -53,9 +55,11 @@ public class NoteAdapter extends RecyclerView.Adapter<NoteAdapter.NoteViewHolder
         }));
 
         // Handle click on score (edit score)
-        holder.scoreTextView.setOnClickListener(v -> showEditDialog("Edit Score", note.getScore(), newScore -> {
-            note.setScore(newScore);
-            notifyItemChanged(position);
+        holder.scoreTextView.setOnClickListener(v -> showEditDialog("Edit Score", String.valueOf(note.getScore()), newScore -> {
+            if (isValidInteger(newScore)) {
+                note.setScore(Integer.parseInt(newScore));
+                notifyItemChanged(position);
+            }
         }));
     }
 
@@ -64,22 +68,43 @@ public class NoteAdapter extends RecyclerView.Adapter<NoteAdapter.NoteViewHolder
         return notes.size();
     }
 
+    public boolean isValidInteger(String str) {
+        if (str == null || str.isEmpty()) {
+            return false;
+        }
+        return str.matches("-?\\d+");  // Allows optional negative sign and digits only
+    }
+
+    // Remove item at the given position
     public void removeItem(int position) {
         if (position >= 0 && position < notes.size()) {
-            notes.remove(position);  // Remove item from dataset
-            notifyItemRemoved(position);  // Notify RecyclerView about removal
-            notifyItemRangeChanged(position, notes.size()); // Fix animation issue
+            notes.remove(position);
+            notifyItemRemoved(position);
+            notifyItemRangeChanged(position, notes.size());
         }
+    }
+
+    // Restore item to its original position
+    public void restoreItem(Note item, int position) {
+        notes.add(position, item);
+        notifyItemInserted(position);
+        notifyItemRangeChanged(position, notes.size());
+    }
+
+    public List<Note> getNotesList() {
+        return notes;
     }
 
     // ViewHolder class
     public static class NoteViewHolder extends RecyclerView.ViewHolder {
         TextView nameTextView;
         TextView scoreTextView;
+        View itemView;
         public TextView deleteLabel;
 
         public NoteViewHolder(View itemView) {
             super(itemView);
+            this.itemView = itemView;
             nameTextView = itemView.findViewById(R.id.note_name);
             scoreTextView = itemView.findViewById(R.id.note_score);
             deleteLabel = itemView.findViewById(R.id.delete_label);

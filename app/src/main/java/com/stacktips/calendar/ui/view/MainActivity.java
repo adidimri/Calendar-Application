@@ -14,6 +14,7 @@ import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.stacktips.calendar.ui.viewmodel.NoteViewModel;
 import com.stacktips.calendar.utils.DisabledColorDecorator;
 import com.stacktips.calendar.R;
@@ -23,6 +24,8 @@ import com.stacktips.view.CalendarListener;
 import com.stacktips.view.CustomCalendarView;
 import com.stacktips.view.DayDecorator;
 import com.stacktips.view.utils.CalendarUtils;
+
+import com.google.android.material.snackbar.Snackbar;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -103,6 +106,15 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
+        // Set up Floating Action Button (FAB)
+        FloatingActionButton fab = findViewById(R.id.fab_add_note);
+        fab.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                noteViewModel.addNewNote();
+            }
+        });
+
         // Add swipe-to-delete feature with visual feedback
         new ItemTouchHelper(new ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.RIGHT) {  // Only RIGHT swipe
             @Override
@@ -113,7 +125,13 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onSwiped(RecyclerView.ViewHolder viewHolder, int direction) {
                 int position = viewHolder.getAdapterPosition();
-                noteAdapter.removeItem(position);
+                noteAdapter.removeItem(position); // Remove the note from adapter
+                List<Note> notesList = noteAdapter.getNotesList();
+                noteViewModel.saveNotesList(notesList); // Save the updated list
+                // Show Snackbar with Undo option
+                Snackbar.make(recyclerView, "מטלה נמחקה", Snackbar.LENGTH_LONG)
+                        .show();
+                noteAdapter.notifyDataSetChanged(); // Ensure RecyclerView refreshes the UI
             }
 
             @Override
@@ -123,16 +141,19 @@ public class MainActivity extends AppCompatActivity {
                 View itemView = viewHolder.itemView;
                 NoteAdapter.NoteViewHolder holder = (NoteAdapter.NoteViewHolder) viewHolder;
 
+                // Reset the item background and delete label visibility if not swiped
+                if (Math.abs(dX) < itemView.getWidth() * 0.25f) {
+                    itemView.setBackgroundColor(Color.TRANSPARENT);  // Reset background
+                    holder.deleteLabel.setVisibility(View.GONE);  // Hide delete label
+                }
+
                 // Get swipe progress
                 float swipeProgress = Math.abs(dX) / itemView.getWidth();
 
                 // Make the item change color and show delete label when swiped right
                 if (swipeProgress > 0.25f) {
-                    itemView.setBackgroundColor(Color.RED);  // Red background when more than 50% swiped
+                    itemView.setBackgroundColor(Color.RED);  // Red background when more than 25% swiped
                     holder.deleteLabel.setVisibility(View.VISIBLE);  // Show "Delete" label
-                } else {
-                    itemView.setBackgroundColor(Color.TRANSPARENT);  // Default background
-                    holder.deleteLabel.setVisibility(View.GONE);  // Hide "Delete" label
                 }
             }
         }).attachToRecyclerView(recyclerView);

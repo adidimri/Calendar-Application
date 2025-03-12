@@ -2,9 +2,14 @@ package com.stacktips.calendar.data.model;
 
 public class Note {
     private String name;
-    private String score;
+    private int score;
 
-    public Note(String name, String score) {
+    public Note() {
+        this.name = "מטלה";
+        this.score = 0;
+    }
+
+    public Note(String name, int score) {
         this.name = name;
         this.score = score;
     }
@@ -13,7 +18,7 @@ public class Note {
         return name;
     }
 
-    public String getScore() {
+    public int getScore() {
         return score;
     }
 
@@ -21,7 +26,7 @@ public class Note {
         this.name = name;
     }
 
-    public void setScore(String score) {
+    public void setScore(int score) {
         this.score = score;
     }
 }
