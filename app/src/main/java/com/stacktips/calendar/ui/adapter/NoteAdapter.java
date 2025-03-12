@@ -2,10 +2,12 @@ package com.stacktips.calendar.ui.adapter;
 
 import android.content.Context;
 import android.graphics.Color;
+import android.os.Build;
 import android.text.InputType;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.TextView;
 import android.app.AlertDialog;
@@ -121,9 +123,13 @@ public class NoteAdapter extends RecyclerView.Adapter<NoteAdapter.NoteViewHolder
         input.setGravity(android.view.Gravity.CENTER);
         input.setTextColor(Color.BLACK);
         if (title.equals("Edit Score")) {
-            input.setInputType(InputType.TYPE_CLASS_NUMBER);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1) {
+                input.setTextDirection(View.TEXT_DIRECTION_LTR);
+            }
+            input.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_SIGNED);
         }
         builder.setView(input);
+
 
         builder.setPositiveButton("OK", (dialog, which) -> {
             String newValue = input.getText().toString().trim();
