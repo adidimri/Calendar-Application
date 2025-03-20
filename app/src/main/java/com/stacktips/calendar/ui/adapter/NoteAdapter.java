@@ -11,6 +11,7 @@ import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.TextView;
 import android.app.AlertDialog;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
@@ -61,8 +62,15 @@ public class NoteAdapter extends RecyclerView.Adapter<NoteAdapter.NoteViewHolder
         // Handle click on score (edit score)
         holder.scoreTextView.setOnClickListener(v -> showEditDialog("Edit Score", String.valueOf(note.getScore()), onNoteEditedListener,  newScore -> {
             if (isValidInteger(newScore)) {
-                note.setScore(Integer.parseInt(newScore));
-                notifyItemChanged(position);
+                int score = Integer.parseInt(newScore);
+                // Validate that the score is between -10 and 10
+                if (score >= -10 && score <= 10) {
+                    note.setScore(score);
+                    notifyItemChanged(position);
+                } else {
+                    // Show an error message if the score is out of bounds
+                    showError("הציון חייב להיות בין 10- ל10");
+                }
             }
         }));
     }
@@ -174,5 +182,10 @@ public class NoteAdapter extends RecyclerView.Adapter<NoteAdapter.NoteViewHolder
 
     public interface OnNoteEditedListener {
         void onNoteEdited();
+    }
+
+    private void showError(String message) {
+        // You can use a Toast or an AlertDialog to show the error message
+        Toast.makeText(context, message, Toast.LENGTH_SHORT).show();
     }
 }
