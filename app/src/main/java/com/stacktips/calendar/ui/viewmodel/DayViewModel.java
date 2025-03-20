@@ -11,12 +11,14 @@ import com.stacktips.calendar.data.model.Note;
 import com.stacktips.calendar.data.repository.DayRepository;
 import com.stacktips.calendar.utils.DayManager;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -143,5 +145,12 @@ public class DayViewModel extends AndroidViewModel {
 
     public void updateCurrentDate(String selectedDate) {
         currentDate = selectedDate;
+    }
+
+    public void addNextTenDaysToDB(Date date) {
+        SimpleDateFormat dateAsSimpleDateFormat = new SimpleDateFormat("dd.MM.yyyy", Locale.getDefault());
+        String selectedDate = String.format(dateAsSimpleDateFormat.format(date));
+        List<Day> nextTenDays = DayManager.addNextTenDays(selectedDate);
+        executorService.execute(() -> dayRepository.insertAllDays(nextTenDays));
     }
 }

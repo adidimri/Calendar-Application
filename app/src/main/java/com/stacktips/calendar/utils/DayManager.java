@@ -59,4 +59,31 @@ public class DayManager {
 
         return missingDays;
     }
+
+    public static List<Day> addNextTenDays(String startDate) {
+        List<Day> daysList = new ArrayList<>();
+        DateTimeFormatter formatter = null;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy");
+        }
+        LocalDate start = null;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            start = LocalDate.parse(startDate, formatter);
+        }
+
+        for (int i = 1; i <= 10; i++) {
+            LocalDate newDate = null;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                newDate = start.plusDays(i);
+            }
+            String formattedDate = null;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                formattedDate = newDate.format(formatter);
+            }
+            daysList.add(new Day(formattedDate, new HashMap<>())); // Empty notes initially
+        }
+
+        return daysList;
+    }
+
 }

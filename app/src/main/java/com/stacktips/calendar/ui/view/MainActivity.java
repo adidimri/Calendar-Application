@@ -27,8 +27,6 @@ import com.stacktips.calendar.utils.DisabledColorDecorator;
 import com.stacktips.view.CalendarListener;
 import com.stacktips.view.CustomCalendarView;
 import com.stacktips.view.DayDecorator;
-import com.stacktips.view.DayView;
-import com.stacktips.view.utils.CalendarUtils;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -158,6 +156,7 @@ public class MainActivity extends AppCompatActivity  implements NoteAdapter.OnNo
             }
         });
         showCurrentDay(currentCalendar.getTime());
+        dayViewModel.addNextTenDaysToDB(currentCalendar.getTime());
     }
 
     private void initViewModel() {
