@@ -23,7 +23,7 @@ import com.stacktips.calendar.R;
 import com.stacktips.calendar.data.model.Note;
 import com.stacktips.calendar.ui.adapter.NoteAdapter;
 import com.stacktips.calendar.ui.viewmodel.DayViewModel;
-import com.stacktips.calendar.utils.DisabledColorDecorator;
+import com.stacktips.calendar.utils.SetDayColorDecorator;
 import com.stacktips.view.CalendarListener;
 import com.stacktips.view.CustomCalendarView;
 import com.stacktips.view.DayDecorator;
@@ -35,7 +35,6 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Objects;
 
 public class MainActivity extends AppCompatActivity  implements NoteAdapter.OnNoteEditedListener {
@@ -45,7 +44,7 @@ public class MainActivity extends AppCompatActivity  implements NoteAdapter.OnNo
     private RecyclerView recyclerView;
     private Calendar currentCalendar;
     private FloatingActionButton fab;
-    private DisabledColorDecorator disabledColorDecorator;
+    private SetDayColorDecorator setDayColorDecorator;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -160,8 +159,8 @@ public class MainActivity extends AppCompatActivity  implements NoteAdapter.OnNo
         });
 
         List<DayDecorator> decorators = new ArrayList<>();
-        disabledColorDecorator = new DisabledColorDecorator(new HashMap<>());
-        decorators.add(disabledColorDecorator);
+        setDayColorDecorator = new SetDayColorDecorator(new HashMap<>());
+        decorators.add(setDayColorDecorator);
         calendarView.setDecorators(decorators);
         calendarView.refreshCalendar(currentCalendar);
         showCurrentDay(currentCalendar.getTime());
@@ -185,7 +184,7 @@ public class MainActivity extends AppCompatActivity  implements NoteAdapter.OnNo
         });
 
         dayViewModel.getDateColorsLiveData().observe(this, dateColors -> {
-            disabledColorDecorator.setDateColors(dateColors);
+            setDayColorDecorator.setDateColors(dateColors);
             calendarView.refreshCalendar(currentCalendar);
         });
     }

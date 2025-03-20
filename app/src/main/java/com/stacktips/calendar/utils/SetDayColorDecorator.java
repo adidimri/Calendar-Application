@@ -10,11 +10,11 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 
-public class DisabledColorDecorator implements DayDecorator {
+public class SetDayColorDecorator implements DayDecorator {
 
     private Map<String, String> dateColors = new HashMap<>();
 
-    public DisabledColorDecorator(Map<String, String> dateColor) {
+    public SetDayColorDecorator(Map<String, String> dateColor) {
         this.dateColors = dateColor;
     }
 
