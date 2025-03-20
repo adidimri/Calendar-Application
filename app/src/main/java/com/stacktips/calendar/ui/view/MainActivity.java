@@ -25,6 +25,7 @@ import com.stacktips.calendar.utils.DisabledColorDecorator;
 import com.stacktips.view.CalendarListener;
 import com.stacktips.view.CustomCalendarView;
 import com.stacktips.view.DayDecorator;
+import com.stacktips.view.DayView;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -39,6 +40,7 @@ public class MainActivity extends AppCompatActivity  implements NoteAdapter.OnNo
     private DayViewModel dayViewModel;
     private NoteAdapter noteAdapter;
     private RecyclerView recyclerView;
+    private Calendar currentCalendar;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -121,7 +123,7 @@ public class MainActivity extends AppCompatActivity  implements NoteAdapter.OnNo
         calendarView = findViewById(R.id.calendar_view);
 
         // Initialize calendar with date
-        Calendar currentCalendar = Calendar.getInstance(Locale.getDefault());
+        currentCalendar = Calendar.getInstance(Locale.getDefault());
 
         // Show Monday as the first day of the week
         calendarView.setFirstDayOfWeek(Calendar.SUNDAY);
@@ -146,12 +148,6 @@ public class MainActivity extends AppCompatActivity  implements NoteAdapter.OnNo
                 Toast.makeText(MainActivity.this, df.format(date), Toast.LENGTH_SHORT).show();
             }
         });
-
-        // Adding calendar day decorators
-        List<DayDecorator> decorators = new ArrayList<>();
-        decorators.add(new DisabledColorDecorator());
-        calendarView.setDecorators(decorators);
-        calendarView.refreshCalendar(currentCalendar);
         showCurrentDay(currentCalendar.getTime());
     }
 
@@ -169,6 +165,11 @@ public class MainActivity extends AppCompatActivity  implements NoteAdapter.OnNo
         dayViewModel.getDayLiveData().observe(this, retrievedDay -> {
             Log.d("RoomDB", "Notes: " + retrievedDay.getNotes());
         });
+
+        dayViewModel.getAllDaysLiveData().observe(this, allDays -> {
+            String a = "b";
+            String n = "b";
+        });
     }
 
     @Override
@@ -179,6 +180,7 @@ public class MainActivity extends AppCompatActivity  implements NoteAdapter.OnNo
     public void saveNewNotesAsDayValues() {
         List<Note> notesList = noteAdapter.getNotesList();
         dayViewModel.updateDayNotes(notesList);
+        updateMonthColor();
     }
 
     public void showCurrentDay(Date date) {
@@ -186,5 +188,14 @@ public class MainActivity extends AppCompatActivity  implements NoteAdapter.OnNo
         String selectedDate = String.format(dateAsSimpleDateFormat.format(date));
         dayViewModel.updateCurrentDate(selectedDate);
         dayViewModel.getDay(selectedDate);
+    }
+
+    public void updateMonthColor() {
+        // Adding calendar day decorators
+        List<DayDecorator> decorators = new ArrayList<>();
+        decorators.add(new DisabledColorDecorator());
+        calendarView.setDecorators(decorators);
+        calendarView.refreshCalendar(currentCalendar);
+        dayViewModel.getAllDays();
     }
 }

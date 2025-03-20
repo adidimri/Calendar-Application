@@ -16,7 +16,6 @@ import java.util.concurrent.Executors;
 
 public class DayRepository {
     private final MutableLiveData<List<Note>> notesLiveData = new MutableLiveData<>();
-    private List<Note> notesList = new ArrayList<>();
     private final MutableLiveData<Day> dayLiveData = new MutableLiveData<>();
 
 
@@ -33,10 +32,6 @@ public class DayRepository {
         return notesLiveData;
     }
 
-    public void saveNotesList(List<Note> notesList) {
-        this.notesList = notesList;
-    }
-
     public void insert(Day day) {
         executorService.execute(() -> dayDao.insert(day));
     }
@@ -47,6 +42,10 @@ public class DayRepository {
 
     public Day getDay(String date) {
         return dayDao.getDay(date);
+    }
+
+    public List<Day> getAllDays() {
+        return dayDao.getAllDays();
     }
 
     public void deleteDay(String date) {

@@ -7,6 +7,7 @@ import com.stacktips.view.DayView;
 import com.stacktips.view.utils.CalendarUtils;
 
 public class DisabledColorDecorator implements DayDecorator {
+
     @Override
     public void decorate(DayView dayView) {
         if (CalendarUtils.isPastDay(dayView.getDate())) {
