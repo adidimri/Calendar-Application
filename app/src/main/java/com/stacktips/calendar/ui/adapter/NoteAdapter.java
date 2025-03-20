@@ -23,10 +23,12 @@ import java.util.List;
 public class NoteAdapter extends RecyclerView.Adapter<NoteAdapter.NoteViewHolder> {
     private List<Note> notes;
     private Context context;
+    private OnNoteEditedListener onNoteEditedListener;
 
-    public NoteAdapter(Context context, List<Note> notes) {
+    public NoteAdapter(Context context, List<Note> notes, OnNoteEditedListener listener) {
         this.context = context;
         this.notes = notes;
+        this.onNoteEditedListener = listener;
     }
 
     public void updateNotes(List<Note> newNotes) {
@@ -51,13 +53,13 @@ public class NoteAdapter extends RecyclerView.Adapter<NoteAdapter.NoteViewHolder
         holder.scoreTextView.setText(String.valueOf(note.getScore()));
 
         // Handle click on name (edit note name)
-        holder.nameTextView.setOnClickListener(v -> showEditDialog("Edit Note Name", note.getName(), newName -> {
+        holder.nameTextView.setOnClickListener(v -> showEditDialog("Edit Note Name", note.getName(), onNoteEditedListener, newName -> {
             note.setName(newName);
             notifyItemChanged(position);
         }));
 
         // Handle click on score (edit score)
-        holder.scoreTextView.setOnClickListener(v -> showEditDialog("Edit Score", String.valueOf(note.getScore()), newScore -> {
+        holder.scoreTextView.setOnClickListener(v -> showEditDialog("Edit Score", String.valueOf(note.getScore()), onNoteEditedListener,  newScore -> {
             if (isValidInteger(newScore)) {
                 note.setScore(Integer.parseInt(newScore));
                 notifyItemChanged(position);
@@ -114,7 +116,7 @@ public class NoteAdapter extends RecyclerView.Adapter<NoteAdapter.NoteViewHolder
     }
 
     // Show AlertDialog to edit text
-    private void showEditDialog(String title, String oldValue, OnTextUpdatedListener listener) {
+    private void showEditDialog(String title, String oldValue, OnNoteEditedListener onNoteEditedListener, OnTextUpdatedListener onTextUpdatedListener) {
         AlertDialog.Builder builder = new AlertDialog.Builder(context);
         builder.setTitle(title);
 
@@ -134,7 +136,8 @@ public class NoteAdapter extends RecyclerView.Adapter<NoteAdapter.NoteViewHolder
         builder.setPositiveButton("OK", (dialog, which) -> {
             String newValue = input.getText().toString().trim();
             if (!newValue.isEmpty()) {
-                listener.onTextUpdated(newValue);
+                onTextUpdatedListener.onTextUpdated(newValue);
+                onNoteEditedListener.onNoteEdited();
             }
         });
         builder.setNegativeButton("Cancel", (dialog, which) -> dialog.cancel());
@@ -145,5 +148,9 @@ public class NoteAdapter extends RecyclerView.Adapter<NoteAdapter.NoteViewHolder
     // Functional interface for updating text
     private interface OnTextUpdatedListener {
         void onTextUpdated(String newText);
+    }
+
+    public interface OnNoteEditedListener {
+        void onNoteEdited();
     }
 }

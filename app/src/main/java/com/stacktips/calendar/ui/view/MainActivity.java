@@ -34,7 +34,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 
-public class MainActivity extends AppCompatActivity {
+public class MainActivity extends AppCompatActivity  implements NoteAdapter.OnNoteEditedListener {
     CustomCalendarView calendarView;
     private DayViewModel dayViewModel;
     private NoteAdapter noteAdapter;
@@ -55,7 +55,7 @@ public class MainActivity extends AppCompatActivity {
         recyclerView = findViewById(R.id.recyclerView);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
 
-        noteAdapter = new NoteAdapter(this, new ArrayList<>());
+        noteAdapter = new NoteAdapter(this, new ArrayList<>(), this);
         recyclerView.setAdapter(noteAdapter);
 
 
@@ -79,8 +79,7 @@ public class MainActivity extends AppCompatActivity {
             public void onSwiped(RecyclerView.ViewHolder viewHolder, int direction) {
                 int position = viewHolder.getAdapterPosition();
                 noteAdapter.removeItem(position); // Remove the note from adapter
-                List<Note> notesList = noteAdapter.getNotesList();
-                dayViewModel.updateDayNotes(notesList); // Save the updated list
+                saveNewNotesAsDayValues();
                 // Show Snackbar with Undo option
                 Snackbar.make(recyclerView, "מטלה נמחקה", Snackbar.LENGTH_LONG)
                         .show();
@@ -172,5 +171,15 @@ public class MainActivity extends AppCompatActivity {
         dayViewModel.getDayLiveData().observe(this, retrievedDay -> {
             Log.d("RoomDB", "Notes: " + retrievedDay.getNotes());
         });
+    }
+
+    @Override
+    public void onNoteEdited() {
+        saveNewNotesAsDayValues();
+    }
+
+    public void saveNewNotesAsDayValues() {
+        List<Note> notesList = noteAdapter.getNotesList();
+        dayViewModel.updateDayNotes(notesList);
     }
 }
