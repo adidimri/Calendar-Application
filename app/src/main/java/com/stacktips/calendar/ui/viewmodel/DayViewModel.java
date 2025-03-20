@@ -1,12 +1,10 @@
 package com.stacktips.calendar.ui.viewmodel;
 
 import android.app.Application;
-import android.os.Handler;
 
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
-import androidx.lifecycle.ViewModel;
 
 import com.stacktips.calendar.data.model.Day;
 import com.stacktips.calendar.data.model.Note;
@@ -45,11 +43,21 @@ public class DayViewModel extends AndroidViewModel {
         dayRepository.addNewNote(new Note());
     }
 
-    public void saveNotesList(List<Note> notesList) {
-        dayRepository.saveNotesList(notesList);
+    public void updateDayNotes(List<Note> notesList) {
+        HashMap<String, Integer> dayValues = convertNotesToDayValues(notesList);
+        Day day = new Day(currentDate, dayValues);
+        insertDay(day);
     }
 
-    public void insert(Day day) {
+    private HashMap<String, Integer> convertNotesToDayValues(List<Note> notesList) {
+        HashMap<String, Integer> dayValues = new HashMap<>();
+        for (Note note : notesList) {
+            dayValues.put(note.getName(), note.getScore());
+        }
+        return dayValues;
+    }
+
+    public void insertDay(Day day) {
         dayRepository.insert(day);
     }
 

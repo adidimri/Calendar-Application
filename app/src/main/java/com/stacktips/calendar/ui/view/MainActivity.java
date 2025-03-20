@@ -16,7 +16,6 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
-import com.stacktips.calendar.data.model.Day;
 import com.stacktips.calendar.ui.viewmodel.DayViewModel;
 import com.stacktips.calendar.utils.DisabledColorDecorator;
 import com.stacktips.calendar.R;
@@ -25,7 +24,6 @@ import com.stacktips.calendar.ui.adapter.NoteAdapter;
 import com.stacktips.view.CalendarListener;
 import com.stacktips.view.CustomCalendarView;
 import com.stacktips.view.DayDecorator;
-import com.stacktips.view.utils.CalendarUtils;
 
 import com.google.android.material.snackbar.Snackbar;
 
@@ -33,7 +31,6 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -84,7 +81,7 @@ public class MainActivity extends AppCompatActivity {
                 int position = viewHolder.getAdapterPosition();
                 noteAdapter.removeItem(position); // Remove the note from adapter
                 List<Note> notesList = noteAdapter.getNotesList();
-                dayViewModel.saveNotesList(notesList); // Save the updated list
+                dayViewModel.updateDayNotes(notesList); // Save the updated list
                 // Show Snackbar with Undo option
                 Snackbar.make(recyclerView, "מטלה נמחקה", Snackbar.LENGTH_LONG)
                         .show();
