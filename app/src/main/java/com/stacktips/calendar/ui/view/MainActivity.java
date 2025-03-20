@@ -3,6 +3,7 @@ package com.stacktips.calendar.ui.view;
 import android.annotation.SuppressLint;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.widget.Toast;
 
@@ -15,7 +16,8 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
-import com.stacktips.calendar.ui.viewmodel.NoteViewModel;
+import com.stacktips.calendar.data.model.Day;
+import com.stacktips.calendar.ui.viewmodel.DayViewModel;
 import com.stacktips.calendar.utils.DisabledColorDecorator;
 import com.stacktips.calendar.R;
 import com.stacktips.calendar.data.model.Note;
@@ -31,13 +33,14 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 
 public class MainActivity extends AppCompatActivity {
     CustomCalendarView calendarView;
-    private NoteViewModel noteViewModel;
+    private DayViewModel dayViewModel;
     private NoteAdapter noteAdapter;
     private RecyclerView recyclerView;
 
@@ -96,22 +99,41 @@ public class MainActivity extends AppCompatActivity {
         noteAdapter = new NoteAdapter(this, new ArrayList<>());
         recyclerView.setAdapter(noteAdapter);
 
-        noteViewModel = new ViewModelProvider(this).get(NoteViewModel.class);
+        dayViewModel = new ViewModelProvider(this).get(DayViewModel.class);
 
         // Observe LiveData from ViewModel
-        noteViewModel.getNotes().observe(this, new Observer<List<Note>>() {
+        dayViewModel.getNotes().observe(this, new Observer<List<Note>>() {
             @Override
             public void onChanged(List<Note> notes) {
                 noteAdapter.updateNotes(notes);
             }
         });
 
+        // Insert data (runs on background thread)
+        HashMap<String, Integer> notes = new HashMap<>();
+        notes.put("Buy groceries", 3);
+        notes.put("Workout", 5);
+
+        Day day = new Day("20.03.25", notes);
+        dayViewModel.insert(day);
+
+        dayViewModel.getDayLiveData().observe(this, retrievedDay -> {
+            if (retrievedDay != null) {
+                Log.d("RoomDB", "Notes: " + retrievedDay.getNotes());
+                // Update UI elements here, e.g., display notes in a TextView
+            } else {
+                Log.d("RoomDB", "Day not found!");
+            }
+        });
+
+        dayViewModel.getDay("20.03.25");
+
         // Set up Floating Action Button (FAB)
         FloatingActionButton fab = findViewById(R.id.fab_add_note);
         fab.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                noteViewModel.addNewNote();
+                dayViewModel.addNewNote();
             }
         });
 
@@ -127,7 +149,7 @@ public class MainActivity extends AppCompatActivity {
                 int position = viewHolder.getAdapterPosition();
                 noteAdapter.removeItem(position); // Remove the note from adapter
                 List<Note> notesList = noteAdapter.getNotesList();
-                noteViewModel.saveNotesList(notesList); // Save the updated list
+                dayViewModel.saveNotesList(notesList); // Save the updated list
                 // Show Snackbar with Undo option
                 Snackbar.make(recyclerView, "מטלה נמחקה", Snackbar.LENGTH_LONG)
                         .show();
