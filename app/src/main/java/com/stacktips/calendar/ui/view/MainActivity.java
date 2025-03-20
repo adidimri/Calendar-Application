@@ -129,7 +129,7 @@ public class MainActivity extends AppCompatActivity  implements NoteAdapter.OnNo
         // Initialize calendar with date
         currentCalendar = Calendar.getInstance(Locale.getDefault());
 
-        // Show Monday as the first day of the week
+        // Show Sunday as the first day of the week
         calendarView.setFirstDayOfWeek(Calendar.SUNDAY);
 
         // Show/hide overflow days of a month
@@ -152,12 +152,23 @@ public class MainActivity extends AppCompatActivity  implements NoteAdapter.OnNo
                     fab.setVisibility(VISIBLE);
                 }
                 showCurrentDay(date);
+                calendarView.markDayAsSelectedDay(date);
             }
 
             @Override
             public void onMonthChanged(Date date) {
                 SimpleDateFormat df = new SimpleDateFormat("MM-yyyy", Locale.getDefault());
                 Toast.makeText(MainActivity.this, df.format(date), Toast.LENGTH_SHORT).show();
+                SimpleDateFormat dateAsSimpleDateFormat = new SimpleDateFormat("dd.MM.yyyy", Locale.getDefault());
+                String selectedDate = String.format(dateAsSimpleDateFormat.format(date));
+                String todayDate = String.format(dateAsSimpleDateFormat.format(currentCalendar.getTime()));
+                if (date.after(currentCalendar.getTime()) && !(selectedDate.equals(todayDate))) {
+                    fab.setVisibility(View.INVISIBLE);
+                } else {
+                    fab.setVisibility(VISIBLE);
+                }
+                showCurrentDay(date);
+                calendarView.markDayAsSelectedDay(date);
             }
         });
 
