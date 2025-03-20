@@ -16,16 +16,15 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
-import com.stacktips.calendar.ui.viewmodel.DayViewModel;
-import com.stacktips.calendar.utils.DisabledColorDecorator;
+import com.google.android.material.snackbar.Snackbar;
 import com.stacktips.calendar.R;
 import com.stacktips.calendar.data.model.Note;
 import com.stacktips.calendar.ui.adapter.NoteAdapter;
+import com.stacktips.calendar.ui.viewmodel.DayViewModel;
+import com.stacktips.calendar.utils.DisabledColorDecorator;
 import com.stacktips.view.CalendarListener;
 import com.stacktips.view.CustomCalendarView;
 import com.stacktips.view.DayDecorator;
-
-import com.google.android.material.snackbar.Snackbar;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
