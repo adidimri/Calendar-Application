@@ -1,5 +1,7 @@
 package com.stacktips.calendar.ui.view;
 
+import static android.view.View.VISIBLE;
+
 import android.annotation.SuppressLint;
 import android.graphics.Color;
 import android.os.Bundle;
@@ -26,6 +28,7 @@ import com.stacktips.view.CalendarListener;
 import com.stacktips.view.CustomCalendarView;
 import com.stacktips.view.DayDecorator;
 import com.stacktips.view.DayView;
+import com.stacktips.view.utils.CalendarUtils;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -41,6 +44,7 @@ public class MainActivity extends AppCompatActivity  implements NoteAdapter.OnNo
     private NoteAdapter noteAdapter;
     private RecyclerView recyclerView;
     private Calendar currentCalendar;
+    private FloatingActionButton fab;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -62,7 +66,7 @@ public class MainActivity extends AppCompatActivity  implements NoteAdapter.OnNo
 
 
         // Set up Floating Action Button (FAB)
-        FloatingActionButton fab = findViewById(R.id.fab_add_note);
+        fab = findViewById(R.id.fab_add_note);
         fab.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -107,7 +111,7 @@ public class MainActivity extends AppCompatActivity  implements NoteAdapter.OnNo
                 // Make the item change color and show delete label when swiped right
                 if (swipeProgress > 0.25f) {
                     itemView.setBackgroundColor(Color.RED);  // Red background when more than 25% swiped
-                    holder.deleteLabel.setVisibility(View.VISIBLE);  // Show "Delete" label
+                    holder.deleteLabel.setVisibility(VISIBLE);  // Show "Delete" label
                 }
             }
         }).attachToRecyclerView(recyclerView);
@@ -139,6 +143,11 @@ public class MainActivity extends AppCompatActivity  implements NoteAdapter.OnNo
             @SuppressLint("SetTextI18n")
             @Override
             public void onDateSelected(Date date) {
+                if (date.after(currentCalendar.getTime())) {
+                    fab.setVisibility(View.INVISIBLE);
+                } else {
+                    fab.setVisibility(VISIBLE);
+                }
                 showCurrentDay(date);
             }
 
@@ -169,6 +178,11 @@ public class MainActivity extends AppCompatActivity  implements NoteAdapter.OnNo
         dayViewModel.getAllDaysLiveData().observe(this, allDays -> {
             String a = "b";
             String n = "b";
+            // Adding calendar day decorators
+            List<DayDecorator> decorators = new ArrayList<>();
+            decorators.add(new DisabledColorDecorator());
+            calendarView.setDecorators(decorators);
+            calendarView.refreshCalendar(currentCalendar);
         });
     }
 
@@ -191,11 +205,6 @@ public class MainActivity extends AppCompatActivity  implements NoteAdapter.OnNo
     }
 
     public void updateMonthColor() {
-        // Adding calendar day decorators
-        List<DayDecorator> decorators = new ArrayList<>();
-        decorators.add(new DisabledColorDecorator());
-        calendarView.setDecorators(decorators);
-        calendarView.refreshCalendar(currentCalendar);
         dayViewModel.getAllDays();
     }
 }
