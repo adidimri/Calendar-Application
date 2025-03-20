@@ -134,15 +134,37 @@ public class NoteAdapter extends RecyclerView.Adapter<NoteAdapter.NoteViewHolder
 
 
         builder.setPositiveButton("OK", (dialog, which) -> {
-            String newValue = input.getText().toString().trim();
-            if (!newValue.isEmpty()) {
-                onTextUpdatedListener.onTextUpdated(newValue);
+            String newNoteName = input.getText().toString().trim();
+            if (!newNoteName.isEmpty()) {
+                if (isNewNoteNameAlreadyExist(newNoteName)) {
+                    newNoteName = createNewNoteName(newNoteName, 1);
+                }
+                onTextUpdatedListener.onTextUpdated(newNoteName);
                 onNoteEditedListener.onNoteEdited();
             }
         });
         builder.setNegativeButton("Cancel", (dialog, which) -> dialog.cancel());
 
         builder.show();
+    }
+
+    private String createNewNoteName(String newNoteName, int counter) {
+        String newName = newNoteName + " " + counter;
+        if (isNewNoteNameAlreadyExist(newName)) {
+            newName = createNewNoteName(newNoteName, counter + 1);
+        } else {
+            return newName;
+        }
+        return newName;
+    }
+
+    private boolean isNewNoteNameAlreadyExist(String newNoteName) {
+        for (Note note : notes) {
+            if (newNoteName.equals(note.getName())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     // Functional interface for updating text

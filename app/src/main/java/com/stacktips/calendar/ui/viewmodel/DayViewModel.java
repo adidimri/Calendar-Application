@@ -25,6 +25,7 @@ public class DayViewModel extends AndroidViewModel {
     private final MutableLiveData<Day> dayLiveData;  // Use MutableLiveData to allow updates
     private final ExecutorService executorService;  // Executor service to manage background threads
     private String currentDate;
+    private Day currentDay;
 
 
     public DayViewModel(Application application) {
@@ -39,13 +40,15 @@ public class DayViewModel extends AndroidViewModel {
         return notesLiveData;
     }
 
-    public void addNewNote() {
-        dayRepository.addNewNote(new Note());
+    public void addEmptyNoteToCurrentDay() {
+        currentDay.addEmptyNote();
+        insertDay(currentDay);
     }
 
     public void updateDayNotes(List<Note> notesList) {
         HashMap<String, Integer> dayValues = convertNotesToDayValues(notesList);
         Day day = new Day(currentDate, dayValues);
+        currentDay = day;
         insertDay(day);
     }
 
@@ -59,6 +62,7 @@ public class DayViewModel extends AndroidViewModel {
 
     public void insertDay(Day day) {
         dayRepository.insert(day);
+        notesLiveData.postValue(convertDayValuesToNotes(day));
     }
 
     public void getDay(String date) {
@@ -67,6 +71,7 @@ public class DayViewModel extends AndroidViewModel {
             if (day == null) {
                 day = new Day(currentDate, new HashMap<>());
             }
+            currentDay = day;
             dayLiveData.postValue(day);
             notesLiveData.postValue(convertDayValuesToNotes(day));
         });

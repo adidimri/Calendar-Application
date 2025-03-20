@@ -33,11 +33,6 @@ public class DayRepository {
         return notesLiveData;
     }
 
-    public void addNewNote(Note note) {
-        notesList.add(note);
-        notesLiveData.setValue(new ArrayList<>(notesList)); // Update LiveData
-    }
-
     public void saveNotesList(List<Note> notesList) {
         this.notesList = notesList;
     }

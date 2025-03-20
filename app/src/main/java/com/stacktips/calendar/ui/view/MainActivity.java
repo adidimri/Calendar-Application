@@ -64,7 +64,7 @@ public class MainActivity extends AppCompatActivity  implements NoteAdapter.OnNo
         fab.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                dayViewModel.addNewNote();
+                dayViewModel.addEmptyNoteToCurrentDay();
             }
         });
 

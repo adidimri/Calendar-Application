@@ -29,4 +29,28 @@ public class Day {
     public HashMap<String, Integer> getNotes() {
         return notes;
     }
+
+    public void addEmptyNote() {
+        String name = "מטלה";
+        Integer score = 0;
+        addNote(name, score);
+    }
+
+    public void addNote(String name, Integer score) {
+        if (!notes.containsKey(name)) {
+            notes.put(name, score);
+        } else {
+            addEmptyNote(name, score, 1);
+        }
+    }
+
+    private void addEmptyNote(String name, Integer score, int counter) {
+        String newName = name + " " + counter;
+        if (notes.containsKey(newName)) {
+            System.out.println("Key exists already in day's values!");
+            addEmptyNote(name,score, counter + 1);
+        } else {
+            notes.put(newName, score);
+        }
+    }
 }
