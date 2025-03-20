@@ -143,7 +143,10 @@ public class MainActivity extends AppCompatActivity  implements NoteAdapter.OnNo
             @SuppressLint("SetTextI18n")
             @Override
             public void onDateSelected(Date date) {
-                if (date.after(currentCalendar.getTime())) {
+                SimpleDateFormat dateAsSimpleDateFormat = new SimpleDateFormat("dd.MM.yyyy", Locale.getDefault());
+                String selectedDate = String.format(dateAsSimpleDateFormat.format(date));
+                String todayDate = String.format(dateAsSimpleDateFormat.format(currentCalendar.getTime()));
+                if (date.after(currentCalendar.getTime()) && !(selectedDate.equals(todayDate))) {
                     fab.setVisibility(View.INVISIBLE);
                 } else {
                     fab.setVisibility(VISIBLE);
