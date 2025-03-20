@@ -27,15 +27,6 @@ public class DayRepository {
     public DayRepository(Application application) {
         DayDatabase db = DayDatabase.getInstance(application);
         dayDao = db.dayDao();
-
-        // Initialize with some dummy data
-        List<Note> notes = new ArrayList<>();
-        notesList.add(new Note("בורגר", 95));
-        notesList.add(new Note("כושר", 88));
-        notesList.add(new Note("דיג", 92));
-        notesList.add(new Note("עדן", 85));
-        notesList.add(new Note("רופלקופטר", 100));
-        notesLiveData.setValue(notesList);
     }
 
     public MutableLiveData<List<Note>> getNotes() {
@@ -59,11 +50,8 @@ public class DayRepository {
         executorService.execute(() -> dayDao.update(day));
     }
 
-    public void getDay(String date) {
-        executorService.execute(() -> {
-            Day day = dayDao.getDay(date);
-            dayLiveData.postValue(day);
-        });
+    public Day getDay(String date) {
+        return dayDao.getDay(date);
     }
 
     public void deleteDay(String date) {

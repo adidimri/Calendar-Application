@@ -142,8 +142,9 @@ public class MainActivity extends AppCompatActivity {
             @SuppressLint("SetTextI18n")
             @Override
             public void onDateSelected(Date date) {
-                SimpleDateFormat df = new SimpleDateFormat("dd.MM.yyyy", Locale.getDefault());
-                String selectedDate = String.format(df.format(date));
+                SimpleDateFormat dateAsSimpleDateFormat = new SimpleDateFormat("dd.MM.yyyy", Locale.getDefault());
+                String selectedDate = String.format(dateAsSimpleDateFormat.format(date));
+                dayViewModel.updateCurrentDate(selectedDate);
                 dayViewModel.getDay(selectedDate);
             }
 
@@ -172,21 +173,8 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        // Insert data (runs on background thread)
-        HashMap<String, Integer> notes = new HashMap<>();
-        notes.put("Buy groceries", 3);
-        notes.put("Workout", 5);
-
-        Day day = new Day("20.03.2025", notes);
-        dayViewModel.insert(day);
-
         dayViewModel.getDayLiveData().observe(this, retrievedDay -> {
-            if (retrievedDay != null) {
-                Log.d("RoomDB", "Notes: " + retrievedDay.getNotes());
-                // Update UI elements here, e.g., display notes in a TextView
-            } else {
-                Log.d("RoomDB", "Day not found!");
-            }
+            Log.d("RoomDB", "Notes: " + retrievedDay.getNotes());
         });
     }
 }

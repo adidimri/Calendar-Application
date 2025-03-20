@@ -12,12 +12,21 @@ import com.stacktips.calendar.data.model.Day;
 import com.stacktips.calendar.data.model.Note;
 import com.stacktips.calendar.data.repository.DayRepository;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class DayViewModel extends AndroidViewModel {
     private final DayRepository dayRepository;
     private final MutableLiveData<List<Note>> notesLiveData;
     private final MutableLiveData<Day> dayLiveData;  // Use MutableLiveData to allow updates
+    private final ExecutorService executorService;  // Executor service to manage background threads
+    private String currentDate;
 
 
     public DayViewModel(Application application) {
@@ -25,6 +34,7 @@ public class DayViewModel extends AndroidViewModel {
         dayRepository = new DayRepository(application);
         notesLiveData = dayRepository.getNotes();
         dayLiveData = dayRepository.getDayLiveData();
+        executorService = Executors.newSingleThreadExecutor();
     }
 
     public LiveData<List<Note>> getNotes() {
@@ -39,21 +49,44 @@ public class DayViewModel extends AndroidViewModel {
         dayRepository.saveNotesList(notesList);
     }
 
-    // Insert method (runs in background thread)
     public void insert(Day day) {
-        new Handler().post(() -> {
-            dayRepository.insert(day);  // Perform the insert on a background thread
-        });
+        dayRepository.insert(day);
     }
 
     public void getDay(String date) {
-        new Handler().post(() -> {
-            dayRepository.getDay(date);
+        executorService.submit(() -> {
+            Day day = dayRepository.getDay(date);
+            if (day == null) {
+                day = new Day(currentDate, new HashMap<>());
+            }
+            dayLiveData.postValue(day);
+            notesLiveData.postValue(convertDayValuesToNotes(day));
         });
     }
 
-    // Return LiveData to be observed
+    private List<Note> convertDayValuesToNotes(Day day) {
+        List<Note> notesList = new ArrayList<>();
+        for (Map.Entry<String, Integer> entry : day.getNotes().entrySet()) {
+            String key = entry.getKey();
+            int value = entry.getValue();
+            Note note = new Note(key, value);
+            notesList.add(note);
+        }
+        // Sort the notes by name in alphabetical order
+        Collections.sort(notesList, new Comparator<Note>() {
+            @Override
+            public int compare(Note note1, Note note2) {
+                return note1.getName().compareTo(note2.getName());  // Compare by name (alphabetically)
+            }
+        });
+        return notesList;
+    }
+
     public LiveData<Day> getDayLiveData() {
         return dayLiveData;
+    }
+
+    public void updateCurrentDate(String selectedDate) {
+        currentDate = selectedDate;
     }
 }
