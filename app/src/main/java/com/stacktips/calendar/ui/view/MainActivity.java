@@ -49,49 +49,12 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        Toolbar toolbar = findViewById(R.id.toolbar);
-        setSupportActionBar(toolbar);
-        Objects.requireNonNull(getSupportActionBar()).setDisplayHomeAsUpEnabled(false);
-        getSupportActionBar().setDisplayShowHomeEnabled(false);
+        initViewModel();
+        initCalendar();
+        initRecyclerView();
+    }
 
-        // Initialize CustomCalendarView from layout
-        calendarView = findViewById(R.id.calendar_view);
-
-        // Initialize calendar with date
-        Calendar currentCalendar = Calendar.getInstance(Locale.getDefault());
-
-        // Show Monday as the first day of the week
-        calendarView.setFirstDayOfWeek(Calendar.SUNDAY);
-
-        // Show/hide overflow days of a month
-        calendarView.setShowOverflowDate(false);
-
-        // Call refreshCalendar to update the calendar view
-        calendarView.refreshCalendar(currentCalendar);
-
-        // Handling custom calendar events
-        calendarView.setCalendarListener(new CalendarListener() {
-            @SuppressLint("SetTextI18n")
-            @Override
-            public void onDateSelected(Date date) {
-                if (!CalendarUtils.isPastDay(date)) {
-                    // Do something when a date is selected
-                }
-            }
-
-            @Override
-            public void onMonthChanged(Date date) {
-                SimpleDateFormat df = new SimpleDateFormat("MM-yyyy", Locale.getDefault());
-                Toast.makeText(MainActivity.this, df.format(date), Toast.LENGTH_SHORT).show();
-            }
-        });
-
-        // Adding calendar day decorators
-        List<DayDecorator> decorators = new ArrayList<>();
-        decorators.add(new DisabledColorDecorator());
-        calendarView.setDecorators(decorators);
-        calendarView.refreshCalendar(currentCalendar);
-
+    private void initRecyclerView() {
         // Initialize RecyclerView
         recyclerView = findViewById(R.id.recyclerView);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
@@ -99,34 +62,6 @@ public class MainActivity extends AppCompatActivity {
         noteAdapter = new NoteAdapter(this, new ArrayList<>());
         recyclerView.setAdapter(noteAdapter);
 
-        dayViewModel = new ViewModelProvider(this).get(DayViewModel.class);
-
-        // Observe LiveData from ViewModel
-        dayViewModel.getNotes().observe(this, new Observer<List<Note>>() {
-            @Override
-            public void onChanged(List<Note> notes) {
-                noteAdapter.updateNotes(notes);
-            }
-        });
-
-        // Insert data (runs on background thread)
-        HashMap<String, Integer> notes = new HashMap<>();
-        notes.put("Buy groceries", 3);
-        notes.put("Workout", 5);
-
-        Day day = new Day("20.03.25", notes);
-        dayViewModel.insert(day);
-
-        dayViewModel.getDayLiveData().observe(this, retrievedDay -> {
-            if (retrievedDay != null) {
-                Log.d("RoomDB", "Notes: " + retrievedDay.getNotes());
-                // Update UI elements here, e.g., display notes in a TextView
-            } else {
-                Log.d("RoomDB", "Day not found!");
-            }
-        });
-
-        dayViewModel.getDay("20.03.25");
 
         // Set up Floating Action Button (FAB)
         FloatingActionButton fab = findViewById(R.id.fab_add_note);
@@ -179,5 +114,79 @@ public class MainActivity extends AppCompatActivity {
                 }
             }
         }).attachToRecyclerView(recyclerView);
+    }
+
+    private void initCalendar() {
+        Toolbar toolbar = findViewById(R.id.toolbar);
+        setSupportActionBar(toolbar);
+        Objects.requireNonNull(getSupportActionBar()).setDisplayHomeAsUpEnabled(false);
+        getSupportActionBar().setDisplayShowHomeEnabled(false);
+
+        // Initialize CustomCalendarView from layout
+        calendarView = findViewById(R.id.calendar_view);
+
+        // Initialize calendar with date
+        Calendar currentCalendar = Calendar.getInstance(Locale.getDefault());
+
+        // Show Monday as the first day of the week
+        calendarView.setFirstDayOfWeek(Calendar.SUNDAY);
+
+        // Show/hide overflow days of a month
+        calendarView.setShowOverflowDate(false);
+
+        // Call refreshCalendar to update the calendar view
+        calendarView.refreshCalendar(currentCalendar);
+
+        // Handling custom calendar events
+        calendarView.setCalendarListener(new CalendarListener() {
+            @SuppressLint("SetTextI18n")
+            @Override
+            public void onDateSelected(Date date) {
+                SimpleDateFormat df = new SimpleDateFormat("dd.MM.yyyy", Locale.getDefault());
+                String selectedDate = String.format(df.format(date));
+                dayViewModel.getDay(selectedDate);
+            }
+
+            @Override
+            public void onMonthChanged(Date date) {
+                SimpleDateFormat df = new SimpleDateFormat("MM-yyyy", Locale.getDefault());
+                Toast.makeText(MainActivity.this, df.format(date), Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        // Adding calendar day decorators
+        List<DayDecorator> decorators = new ArrayList<>();
+        decorators.add(new DisabledColorDecorator());
+        calendarView.setDecorators(decorators);
+        calendarView.refreshCalendar(currentCalendar);
+    }
+
+    private void initViewModel() {
+        dayViewModel = new ViewModelProvider(this).get(DayViewModel.class);
+
+        // Observe LiveData from ViewModel
+        dayViewModel.getNotes().observe(this, new Observer<List<Note>>() {
+            @Override
+            public void onChanged(List<Note> notes) {
+                noteAdapter.updateNotes(notes);
+            }
+        });
+
+        // Insert data (runs on background thread)
+        HashMap<String, Integer> notes = new HashMap<>();
+        notes.put("Buy groceries", 3);
+        notes.put("Workout", 5);
+
+        Day day = new Day("20.03.2025", notes);
+        dayViewModel.insert(day);
+
+        dayViewModel.getDayLiveData().observe(this, retrievedDay -> {
+            if (retrievedDay != null) {
+                Log.d("RoomDB", "Notes: " + retrievedDay.getNotes());
+                // Update UI elements here, e.g., display notes in a TextView
+            } else {
+                Log.d("RoomDB", "Day not found!");
+            }
+        });
     }
 }
