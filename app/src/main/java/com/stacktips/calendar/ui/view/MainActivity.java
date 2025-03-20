@@ -46,8 +46,8 @@ public class MainActivity extends AppCompatActivity  implements NoteAdapter.OnNo
         setContentView(R.layout.activity_main);
 
         initViewModel();
-        initCalendar();
         initRecyclerView();
+        initCalendar();
     }
 
     private void initRecyclerView() {
@@ -137,10 +137,7 @@ public class MainActivity extends AppCompatActivity  implements NoteAdapter.OnNo
             @SuppressLint("SetTextI18n")
             @Override
             public void onDateSelected(Date date) {
-                SimpleDateFormat dateAsSimpleDateFormat = new SimpleDateFormat("dd.MM.yyyy", Locale.getDefault());
-                String selectedDate = String.format(dateAsSimpleDateFormat.format(date));
-                dayViewModel.updateCurrentDate(selectedDate);
-                dayViewModel.getDay(selectedDate);
+                showCurrentDay(date);
             }
 
             @Override
@@ -155,6 +152,7 @@ public class MainActivity extends AppCompatActivity  implements NoteAdapter.OnNo
         decorators.add(new DisabledColorDecorator());
         calendarView.setDecorators(decorators);
         calendarView.refreshCalendar(currentCalendar);
+        showCurrentDay(currentCalendar.getTime());
     }
 
     private void initViewModel() {
@@ -181,5 +179,12 @@ public class MainActivity extends AppCompatActivity  implements NoteAdapter.OnNo
     public void saveNewNotesAsDayValues() {
         List<Note> notesList = noteAdapter.getNotesList();
         dayViewModel.updateDayNotes(notesList);
+    }
+
+    public void showCurrentDay(Date date) {
+        SimpleDateFormat dateAsSimpleDateFormat = new SimpleDateFormat("dd.MM.yyyy", Locale.getDefault());
+        String selectedDate = String.format(dateAsSimpleDateFormat.format(date));
+        dayViewModel.updateCurrentDate(selectedDate);
+        dayViewModel.getDay(selectedDate);
     }
 }
