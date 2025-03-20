@@ -9,10 +9,12 @@ import androidx.lifecycle.MutableLiveData;
 import com.stacktips.calendar.data.model.Day;
 import com.stacktips.calendar.data.model.Note;
 import com.stacktips.calendar.data.repository.DayRepository;
+import com.stacktips.calendar.utils.DayManager;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -82,7 +84,33 @@ public class DayViewModel extends AndroidViewModel {
         executorService.submit(() -> {
             List<Day> allDays = dayRepository.getAllDays();
             if (allDays != null) {
+                List<Day> missingDays = DayManager.fillMissingDays(allDays);
+                if (!missingDays.isEmpty()) {
+                    insertAllDay(missingDays);
+                }
+                allDays.addAll(missingDays);
+                orderAllDays(allDays);
                 allDaysLiveData.postValue(allDays);
+            }
+        });
+    }
+
+    private void insertAllDay(List<Day> missingDays) {
+        dayRepository.insertAllDays(missingDays);
+    }
+
+    private void orderAllDays(List<Day> allDays) {
+        Collections.sort(allDays, new Comparator<Day>() {
+            @Override
+            public int compare(Day day1, Day day2) {
+                Date date1 = day1.parseDate(day1.getDate());
+                Date date2 = day2.parseDate(day2.getDate());
+
+                // Compare the two Date objects
+                if (date1 != null && date2 != null) {
+                    return date1.compareTo(date2);
+                }
+                return 0;
             }
         });
     }

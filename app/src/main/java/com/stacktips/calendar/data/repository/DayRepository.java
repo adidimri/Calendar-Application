@@ -48,6 +48,10 @@ public class DayRepository {
         return dayDao.getAllDays();
     }
 
+    public void insertAllDays(List<Day> allDays) {
+        dayDao.insertAll(allDays);
+    }
+
     public void deleteDay(String date) {
         executorService.execute(() -> dayDao.deleteDay(date));
     }

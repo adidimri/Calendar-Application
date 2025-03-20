@@ -6,6 +6,8 @@ import androidx.room.TypeConverters;
 
 import com.stacktips.calendar.data.converter.HashMapConverter;
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.HashMap;
 
 @Entity(tableName = "day_table")
@@ -51,6 +53,17 @@ public class Day {
             addEmptyNote(name,score, counter + 1);
         } else {
             notes.put(newName, score);
+        }
+    }
+
+    // Method to parse the string date to Date object
+    public Date parseDate(String dateString) {
+        SimpleDateFormat sdf = new SimpleDateFormat("dd.MM.yyyy");
+        try {
+            return sdf.parse(dateString);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
         }
     }
 }

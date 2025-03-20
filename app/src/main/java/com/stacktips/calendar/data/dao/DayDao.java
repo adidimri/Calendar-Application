@@ -26,4 +26,7 @@ public interface DayDao {
 
     @Query("SELECT * FROM day_table")
     List<Day> getAllDays();
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    void insertAll(List<Day> days);
 }
