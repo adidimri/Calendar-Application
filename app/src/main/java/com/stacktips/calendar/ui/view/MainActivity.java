@@ -32,8 +32,10 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 
 public class MainActivity extends AppCompatActivity  implements NoteAdapter.OnNoteEditedListener {
@@ -43,6 +45,7 @@ public class MainActivity extends AppCompatActivity  implements NoteAdapter.OnNo
     private RecyclerView recyclerView;
     private Calendar currentCalendar;
     private FloatingActionButton fab;
+    private DisabledColorDecorator disabledColorDecorator;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -155,8 +158,15 @@ public class MainActivity extends AppCompatActivity  implements NoteAdapter.OnNo
                 Toast.makeText(MainActivity.this, df.format(date), Toast.LENGTH_SHORT).show();
             }
         });
+
+        List<DayDecorator> decorators = new ArrayList<>();
+        disabledColorDecorator = new DisabledColorDecorator(new HashMap<>());
+        decorators.add(disabledColorDecorator);
+        calendarView.setDecorators(decorators);
+        calendarView.refreshCalendar(currentCalendar);
         showCurrentDay(currentCalendar.getTime());
         dayViewModel.addNextTenDaysToDB(currentCalendar.getTime());
+        updateMonthColor();
     }
 
     private void initViewModel() {
@@ -174,13 +184,8 @@ public class MainActivity extends AppCompatActivity  implements NoteAdapter.OnNo
             Log.d("RoomDB", "Notes: " + retrievedDay.getNotes());
         });
 
-        dayViewModel.getAllDaysLiveData().observe(this, allDays -> {
-            String a = "b";
-            String n = "b";
-            // Adding calendar day decorators
-            List<DayDecorator> decorators = new ArrayList<>();
-            decorators.add(new DisabledColorDecorator());
-            calendarView.setDecorators(decorators);
+        dayViewModel.getDateColorsLiveData().observe(this, dateColors -> {
+            disabledColorDecorator.setDateColors(dateColors);
             calendarView.refreshCalendar(currentCalendar);
         });
     }
@@ -205,5 +210,7 @@ public class MainActivity extends AppCompatActivity  implements NoteAdapter.OnNo
 
     public void updateMonthColor() {
         dayViewModel.getAllDays();
+        new android.os.Handler().postDelayed(() -> dayViewModel.getAllDays(), 100);
     }
+
 }

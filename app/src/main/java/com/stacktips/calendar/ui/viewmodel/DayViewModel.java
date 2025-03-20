@@ -9,6 +9,7 @@ import androidx.lifecycle.MutableLiveData;
 import com.stacktips.calendar.data.model.Day;
 import com.stacktips.calendar.data.model.Note;
 import com.stacktips.calendar.data.repository.DayRepository;
+import com.stacktips.calendar.utils.DateColorManager;
 import com.stacktips.calendar.utils.DayManager;
 
 import java.text.SimpleDateFormat;
@@ -27,7 +28,8 @@ public class DayViewModel extends AndroidViewModel {
     private final DayRepository dayRepository;
     private final MutableLiveData<List<Note>> notesLiveData;
     private final MutableLiveData<Day> dayLiveData;  // Use MutableLiveData to allow updates
-    private final MutableLiveData<List<Day>> allDaysLiveData = new MutableLiveData<>();;
+//    private final MutableLiveData<List<Day>> allDaysLiveData = new MutableLiveData<>();
+    private final MutableLiveData<Map<String, String>> dateColorsLiveData = new MutableLiveData<>();
     private final ExecutorService executorService;  // Executor service to manage background threads
     private String currentDate;
     private Day currentDay;
@@ -92,9 +94,36 @@ public class DayViewModel extends AndroidViewModel {
                 }
                 allDays.addAll(missingDays);
                 orderAllDays(allDays);
-                allDaysLiveData.postValue(allDays);
+                postDateColors(allDays);
             }
         });
+    }
+
+    private void postDateColors(List<Day> allDays) {
+        Map<String, String> dateColors = new HashMap<>();
+        double currentScore = 0;
+        for(Day today: allDays) {
+            if (currentScore > 0) {
+                currentScore -= 1;
+            } else if (currentScore < 0) {
+                currentScore += 1;
+            }
+            double todayScore = 0;
+            List<Note> todayNotes = convertDayValuesToNotes(today);
+            for(Note note: todayNotes) {
+                todayScore += note.getScore();
+            }
+            currentScore += todayScore;
+            if (currentScore > 10) {
+                currentScore = 10;
+            } else if(currentScore < -10) {
+                currentScore = -10;
+            }
+
+            String todayColorInHex = DateColorManager.getHexColor((int) Math.round(currentScore));
+            dateColors.put(today.getDate(), todayColorInHex);
+        }
+        dateColorsLiveData.postValue(dateColors);
     }
 
     private void insertAllDay(List<Day> missingDays) {
@@ -139,10 +168,6 @@ public class DayViewModel extends AndroidViewModel {
         return dayLiveData;
     }
 
-    public LiveData<List<Day>> getAllDaysLiveData() {
-        return allDaysLiveData;
-    }
-
     public void updateCurrentDate(String selectedDate) {
         currentDate = selectedDate;
     }
@@ -152,5 +177,9 @@ public class DayViewModel extends AndroidViewModel {
         String selectedDate = String.format(dateAsSimpleDateFormat.format(date));
         List<Day> nextTenDays = DayManager.addNextTenDays(selectedDate);
         executorService.execute(() -> dayRepository.insertAllDays(nextTenDays));
+    }
+
+    public LiveData<Map<String, String>> getDateColorsLiveData() {
+        return dateColorsLiveData;
     }
 }
