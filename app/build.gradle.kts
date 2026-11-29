@@ -1,6 +1,5 @@
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.roborazzi)
 }
 
 android {
@@ -44,6 +43,15 @@ android {
     testOptions {
         unitTests {
             isIncludeAndroidResources = true
+            all {
+                // Robolectric downloads Android runtime jars at test time; use the same mirror.
+                it.systemProperty(
+                    "robolectric.dependency.repo.url",
+                    "https://maven-central.storage-download.googleapis.com/maven2/",
+                )
+                // ./gradlew :app:testDebugUnitTest -PrecordScreenshots regenerates docs/screenshots
+                it.systemProperty("screenshots.record", project.hasProperty("recordScreenshots"))
+            }
         }
     }
 }
@@ -66,6 +74,4 @@ dependencies {
     testImplementation(libs.androidx.test.ext.junit)
     testImplementation(libs.androidx.arch.core.testing)
     testImplementation(libs.androidx.room.testing)
-    testImplementation(libs.roborazzi)
-    testImplementation(libs.roborazzi.junit.rule)
 }

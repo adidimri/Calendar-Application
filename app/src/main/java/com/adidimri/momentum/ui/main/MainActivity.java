@@ -15,6 +15,8 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
+import androidx.core.text.BidiFormatter;
+import androidx.core.text.TextDirectionHeuristicsCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.ViewModelProvider;
@@ -111,7 +113,12 @@ public class MainActivity extends AppCompatActivity implements TaskAdapter.Liste
         calendarView.setFirstDayOfWeek(Calendar.SUNDAY);
         calendarView.setShowOverflowDate(false);
         calendarView.setDecorators(Collections.singletonList(momentumDecorator));
-        calendarView.refreshCalendar(Calendar.getInstance());
+        Calendar initialMonth = Calendar.getInstance();
+        LocalDate selected = viewModel.getSelectedDate().getValue();
+        if (selected != null) {
+            initialMonth.setTime(DateConversions.toDate(selected));
+        }
+        calendarView.refreshCalendar(initialMonth);
 
         calendarView.setCalendarListener(new CalendarListener() {
             @Override
@@ -158,9 +165,11 @@ public class MainActivity extends AppCompatActivity implements TaskAdapter.Liste
         DateTimeFormatter dateFormat = DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL);
         viewModel.getSummary().observe(this, summary -> {
             selectedDateLabel.setText(summary.date.format(dateFormat));
+            // Wrap signed numbers as LTR so "+5" doesn't render as "5+" in right-to-left locales.
+            BidiFormatter bidi = BidiFormatter.getInstance();
             dayStatsLabel.setText(getString(R.string.day_stats,
-                    TaskAdapter.formatSigned(summary.dayScore),
-                    TaskAdapter.formatSigned(summary.momentum)));
+                    bidi.unicodeWrap(TaskAdapter.formatSigned(summary.dayScore), TextDirectionHeuristicsCompat.LTR),
+                    bidi.unicodeWrap(TaskAdapter.formatSigned(summary.momentum), TextDirectionHeuristicsCompat.LTR)));
         });
     }
 
