@@ -1,13 +1,23 @@
 <resources>
-    <string name="app_name">Calendar View</string>
-    <string name="action_about">About</string>
-    <string name="simple_calendar">Simple Calendar</string>
-    <string name="calendar_day_decorator">Calendar Day Decorator</string>
-    <string name="customizing_custom_calendar">Customizing Calendar View</string>
+    <string name="app_name">Momentum Calendar</string>
 
-    <array name="calendar_demos">
-        <item>@string/simple_calendar</item>
-        <item>@string/calendar_day_decorator</item>
-        <item>@string/customizing_custom_calendar</item>
-    </array>
+    <string name="default_task_name">Task</string>
+    <string name="add_task">Add task</string>
+    <string name="empty_tasks">No tasks yet. Tap + to log something you did today and give it a score.</string>
+    <string name="empty_future">This day hasn\'t happened yet. Tasks can be added to today and past days.</string>
+
+    <string name="day_stats">Day score %1$s · Momentum %2$s</string>
+
+    <string name="edit_name_title">Task name</string>
+    <string name="edit_score_title">Score (−10 to +10)</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="error_invalid_name">Name must be 1–40 characters</string>
+    <string name="error_invalid_score">Score must be a whole number between −10 and 10</string>
+
+    <string name="task_deleted">Task deleted</string>
+    <string name="undo">Undo</string>
+
+    <string name="cd_edit_task_name">Edit task name</string>
+    <string name="cd_edit_task_score">Edit task score</string>
 </resources>

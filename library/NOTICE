@@ -1,0 +1,9 @@
+Momentum Calendar
+Copyright 2025-2026 Adi Dimri
+
+This product includes software developed by StackTips (Nilanchala Panigrahy):
+Custom-Calendar-View, https://github.com/StackTipsLab/custom-calendar-view
+Licensed under the Apache License, Version 2.0.
+
+The `library/` module contains that code with minor modifications, which are
+marked in the headers of the modified files.
