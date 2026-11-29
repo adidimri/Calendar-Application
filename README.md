@@ -68,7 +68,7 @@ The algorithm lives in a single pure-Java class, [`MomentumCalculator`](app/src/
 | Dependency injection | Small hand-written container ([`AppContainer`](app/src/main/java/com/adidimri/momentum/AppContainer.java)) |
 | Testing | JUnit 4, Truth, Robolectric (Room + UI rendering), `InstantTaskExecutorRule` |
 | Build | Gradle 9.6 (Kotlin DSL), AGP 9.5, version catalog, R8 minification |
-| CI/CD | GitHub Actions: lint, tests and APK on every PR; tagged releases publish an APK |
+| CI/CD | GitHub Actions: lint, tests, APK and an Android 9 emulator smoke test on every PR; tagged releases publish an APK |
 
 ## Architecture
 
@@ -102,7 +102,7 @@ More detail, including the data model and key design decisions, is in **[docs/AR
 
 ### Download
 
-Grab the latest APK from the **[Releases](https://github.com/adidimri/Calendar-Application/releases)** page and install it on any device running Android 8.0 (API 26) or newer.
+Grab the latest APK from the **[Releases](https://github.com/adidimri/Calendar-Application/releases)** page and install it on any device running Android 8.0 (API 26) or newer. Every pull request is also smoke-tested on an **Android 9 emulator** in CI.
 
 ### Build from source
 
@@ -135,7 +135,7 @@ Or open the folder in Android Studio and press **Run**.
 ## Testing
 
 ```bash
-./gradlew testDebugUnitTest    # 57 tests: domain, ViewModel, Room DAO, library, UI rendering
+./gradlew testDebugUnitTest    # 65 tests: domain, ViewModel, Room DAO, library, UI on Android 8/9/15
 ./gradlew lintDebug
 ```
 
@@ -144,8 +144,9 @@ Or open the folder in Android Studio and press **Run**.
 | `MomentumCalculatorTest` | decay, accumulation, clamping, gaps between days, ordering |
 | `TaskRulesTest` | score parsing and name validation edge cases |
 | `MainViewModelTest` | screen state, add/edit/delete/undo, future-day rule, summary |
-| `TaskDaoTest` | real SQL on an in-memory Room database, including chronological ordering |
+| `TaskDaoTest` | real SQL on an in-memory Room database (Android 9 and 15), including chronological ordering |
 | `ScreenshotTest` | renders the real UI in English and Hebrew; produces the README images |
+| `OlderAndroidVersionsTest` | the full add → rename → score flow on Android 8.0 (API 26) and Android 9 (API 28) |
 | `WeekdayLabelTest` | regression test for a crash in the calendar widget, across all locales |
 
 **Regenerating the screenshots and GIF:**

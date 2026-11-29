@@ -99,8 +99,10 @@ tasks
 | ViewModel | `InstantTaskExecutorRule` + `FakeTaskRepository` | add → edit → delete → undo |
 | Database | Robolectric + in-memory Room | `SUM ... GROUP BY` ordering across a year boundary |
 | UI rendering | Robolectric `GraphicsMode.NATIVE` | English and Hebrew RTL screenshots, dialog, demo GIF frames |
+| Older Android | Robolectric on API 26 and 28 | full add → rename → score flow on Android 8.0 and 9 |
+| Real device | Android 9 emulator in CI | install, launch, add a task, fail on any crash |
 
-CI runs lint, all tests and an APK build on every pull request ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)). Pushing a `v*` tag runs [`release.yml`](../.github/workflows/release.yml), which builds a minified release APK and attaches it to a GitHub Release.
+CI runs lint, all tests, an APK build and a smoke test on a real **Android 9 emulator** on every pull request ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)). Pushing a `v*` tag runs [`release.yml`](../.github/workflows/release.yml), which builds a minified release APK and attaches it to a GitHub Release.
 
 ## What changed from v1
 
@@ -112,7 +114,7 @@ CI runs lint, all tests and an APK build on every pull request ([`.github/workfl
 | Data flow | Manual re-reads with a 100 ms delay | Room `LiveData` re-emits after writes |
 | Bugs fixed | Crash below API 26, race on color refresh, `REPLACE` overwriting days, stale "today", calendar jumping back to the current month, locale crash in weekday labels | — |
 | UX | Hebrew only, no undo | English + Hebrew (RTL), working undo, validation messages, summary header, empty states |
-| Tests | 1 upstream test class | 57 tests across 7 suites |
+| Tests | 1 upstream test class | 65 tests across 8 suites, including Android 8.0/9 |
 | CI/CD | None | GitHub Actions CI and release pipeline |
 
 > **Note:** v2 uses a new application ID (`com.adidimri.momentum`) and a new database, so it installs alongside v1 rather than upgrading it.

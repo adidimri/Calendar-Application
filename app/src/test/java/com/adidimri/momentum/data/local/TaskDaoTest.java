@@ -20,7 +20,7 @@ import java.util.List;
 
 /** Runs the real Room/SQLite queries against an in-memory database. */
 @RunWith(AndroidJUnit4.class)
-@Config(sdk = 35)
+@Config(sdk = {28, 35})
 public class TaskDaoTest {
 
     @Rule
