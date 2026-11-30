@@ -3,7 +3,11 @@ package com.adidimri.momentum.ui.theme;
 import static com.google.common.truth.Truth.assertThat;
 import static org.robolectric.Shadows.shadowOf;
 
+import android.content.Context;
+import android.content.res.Configuration;
 import android.os.Looper;
+import android.util.TypedValue;
+import android.view.ContextThemeWrapper;
 import android.view.MenuItem;
 
 import androidx.appcompat.app.AppCompatDelegate;
@@ -28,6 +32,7 @@ import org.robolectric.annotation.Config;
 
 import java.time.Clock;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 
 /** The overflow menu's "Dark mode" toggle and the saved light/dark choice. */
 @RunWith(AndroidJUnit4.class)
@@ -102,6 +107,35 @@ public class DarkModeTest {
         }
     }
 
+    /**
+     * Switching must not recreate the activity (that blanks the screen for a moment). The same
+     * activity rebuilds its views, and its theme must really be the dark one afterwards.
+     */
+    @Test
+    public void toggleSwitchesInPlaceWithoutRecreatingTheActivity() {
+        try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
+            idle();
+            AtomicReference<MainActivity> before = new AtomicReference<>();
+            scenario.onActivity(before::set);
+
+            clickDarkModeItem(scenario);
+            idle();
+
+            scenario.onActivity(activity -> {
+                assertThat(activity).isSameInstanceAs(before.get());
+                assertThat(ThemeSettings.isDarkModeActive(activity)).isTrue();
+                assertThat(themeColor(activity, com.google.android.material.R.attr.colorSurfaceContainerLow))
+                        .isEqualTo(themeColor(freshThemedContext(activity, true),
+                                com.google.android.material.R.attr.colorSurfaceContainerLow));
+                assertThat(themeColor(activity, com.google.android.material.R.attr.colorSurfaceContainerLow))
+                        .isNotEqualTo(themeColor(freshThemedContext(activity, false),
+                                com.google.android.material.R.attr.colorSurfaceContainerLow));
+                // The rebuilt screen is wired up: its toggle reflects the new mode.
+                assertThat(darkModeItem(activity).isChecked()).isTrue();
+            });
+        }
+    }
+
     @Test
     @Config(qualifiers = "night")
     public void toggleStartsCheckedWhenTheSystemIsDark() {
@@ -127,6 +161,20 @@ public class DarkModeTest {
     private static MenuItem darkModeItem(MainActivity activity) {
         MaterialToolbar toolbar = activity.findViewById(R.id.toolbar);
         return toolbar.getMenu().findItem(R.id.action_dark_mode);
+    }
+
+    /** A context with the app theme built from scratch for light or dark, to compare against. */
+    private static Context freshThemedContext(Context base, boolean dark) {
+        Configuration config = new Configuration(base.getResources().getConfiguration());
+        config.uiMode = (config.uiMode & ~Configuration.UI_MODE_NIGHT_MASK)
+                | (dark ? Configuration.UI_MODE_NIGHT_YES : Configuration.UI_MODE_NIGHT_NO);
+        return new ContextThemeWrapper(base.createConfigurationContext(config), R.style.Theme_Momentum);
+    }
+
+    private static int themeColor(Context context, int attr) {
+        TypedValue value = new TypedValue();
+        assertThat(context.getTheme().resolveAttribute(attr, value, true)).isTrue();
+        return value.data;
     }
 
     private static void idle() {

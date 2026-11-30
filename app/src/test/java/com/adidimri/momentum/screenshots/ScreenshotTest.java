@@ -9,6 +9,8 @@ import android.view.ViewGroup;
 import android.widget.EditText;
 
 import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatDelegate;
+import androidx.appcompat.widget.Toolbar;
 
 import androidx.room.Room;
 import androidx.test.core.app.ActivityScenario;
@@ -127,6 +129,23 @@ public class ScreenshotTest {
             scenario.onActivity(activity -> ViewCapture.save(
                     ViewCapture.renderWithDialog(activity.findViewById(R.id.root), ShadowDialog.getLatestDialog()),
                     OUTPUT_DIR + "edit_score_en_dark.png"));
+        }
+    }
+
+    /** Switches to dark from the ⋮ menu: the screen is rebuilt in place, with data and insets intact. */
+    @Test
+    @Config(qualifiers = "+en-rUS")
+    public void switchToDarkInPlace_english() {
+        seed(false);
+        try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
+            idle();
+            scenario.onActivity(activity -> ((Toolbar) activity.findViewById(R.id.toolbar))
+                    .getMenu().performIdentifierAction(R.id.action_dark_mode, 0));
+            idle();
+            scenario.onActivity(activity -> ViewCapture.save(ViewCapture.render(activity.findViewById(R.id.root)),
+                    "build/theme-switch/after_toggle.png"));
+        } finally {
+            AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM);
         }
     }
 
