@@ -9,6 +9,8 @@ import android.view.ViewGroup;
 import android.widget.EditText;
 
 import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatDelegate;
+import androidx.appcompat.widget.Toolbar;
 
 import androidx.room.Room;
 import androidx.test.core.app.ActivityScenario;
@@ -41,12 +43,12 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Renders the real app with seeded data and saves the images used in the README.
+ * Renders every screen of the real app with seeded data, in English and Hebrew, light and dark.
  *
- * <p>Run {@code ./gradlew :app:testDebugUnitTest -PrecordScreenshots} to regenerate
- * {@code docs/screenshots}.
- * A plain {@code testDebugUnitTest} run still executes these tests (catching crashes and
- * layout errors) without writing files.
+ * <p>A plain {@code testDebugUnitTest} run executes these tests (catching crashes and layout
+ * errors) without writing files. With {@code -PrecordScreenshots} the images are saved to
+ * {@code app/build/screenshots} for a quick look. The README images come from a real emulator
+ * instead: see {@code scripts/capture_screenshots.sh}.
  */
 @RunWith(AndroidJUnit4.class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -55,7 +57,7 @@ public class ScreenshotTest {
 
     /** A fixed "today" so the screenshots are reproducible. */
     private static final LocalDate TODAY = LocalDate.of(2026, 10, 22);
-    private static final String OUTPUT_DIR = "../docs/screenshots/";
+    private static final String OUTPUT_DIR = "build/screenshots/";
 
     private AppDatabase database;
 
@@ -96,6 +98,58 @@ public class ScreenshotTest {
     }
 
     @Test
+    @Config(qualifiers = "+en-rUS-night")
+    public void mainScreen_english_dark() {
+        seed(false);
+        try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
+            idle();
+            scenario.onActivity(activity -> ViewCapture.save(ViewCapture.render(activity.findViewById(R.id.root)), OUTPUT_DIR + "main_en_dark.png"));
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "+iw-rIL-ldrtl-night")
+    public void mainScreen_hebrew_dark() {
+        seed(true);
+        try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
+            idle();
+            scenario.onActivity(activity -> ViewCapture.save(ViewCapture.render(activity.findViewById(R.id.root)), OUTPUT_DIR + "main_he_dark.png"));
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "+en-rUS-night")
+    public void editScoreDialog_english_dark() {
+        seed(false);
+        try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
+            idle();
+            scenario.onActivity(activity -> activity.findViewById(R.id.task_list)
+                    .findViewById(R.id.task_score).performClick());
+            idle();
+            scenario.onActivity(activity -> ViewCapture.save(
+                    ViewCapture.renderWithDialog(activity.findViewById(R.id.root), ShadowDialog.getLatestDialog()),
+                    OUTPUT_DIR + "edit_score_en_dark.png"));
+        }
+    }
+
+    /** Switches to dark from the ⋮ menu: the screen is rebuilt in place, with data and insets intact. */
+    @Test
+    @Config(qualifiers = "+en-rUS")
+    public void switchToDarkInPlace_english() {
+        seed(false);
+        try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
+            idle();
+            scenario.onActivity(activity -> ((Toolbar) activity.findViewById(R.id.toolbar))
+                    .getMenu().performIdentifierAction(R.id.action_dark_mode, 0));
+            idle();
+            scenario.onActivity(activity -> ViewCapture.save(ViewCapture.render(activity.findViewById(R.id.root)),
+                    "build/theme-switch/after_toggle.png"));
+        } finally {
+            AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM);
+        }
+    }
+
+    @Test
     @Config(qualifiers = "+en-rUS")
     public void editScoreDialog_english() {
         seed(false);
@@ -129,11 +183,7 @@ public class ScreenshotTest {
         }
     }
 
-    /**
-     * Drives the real UI through a short story and saves one frame per step to
-     * {@code build/demo-frames}; {@code scripts/make_demo_gif.py} turns them into
-     * {@code docs/demo.gif}.
-     */
+    /** Drives the real UI through the demo story: browse days, add, rename and score a task. */
     @Test
     @Config(qualifiers = "+en-rUS")
     public void demoFlow_english() {

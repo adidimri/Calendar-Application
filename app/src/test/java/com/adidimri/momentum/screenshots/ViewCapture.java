@@ -3,6 +3,8 @@ package com.adidimri.momentum.screenshots;
 import android.app.Dialog;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.Color;
+import android.util.TypedValue;
 import android.view.View;
 
 import java.io.File;
@@ -22,13 +24,29 @@ final class ViewCapture {
     private ViewCapture() {
     }
 
+    /**
+     * Renders a screen over the theme's window background, which a phone paints behind the
+     * layout (in light or dark mode) but {@link View#draw} alone leaves out.
+     */
     static Bitmap render(View view) {
+        return draw(view, windowBackground(view));
+    }
+
+    private static Bitmap draw(View view, int background) {
         if (view.getWidth() == 0 || view.getHeight() == 0) {
             throw new AssertionError("View has not been laid out: " + view);
         }
         Bitmap bitmap = Bitmap.createBitmap(view.getWidth(), view.getHeight(), Bitmap.Config.ARGB_8888);
-        view.draw(new Canvas(bitmap));
+        Canvas canvas = new Canvas(bitmap);
+        canvas.drawColor(background);
+        view.draw(canvas);
         return bitmap;
+    }
+
+    private static int windowBackground(View view) {
+        TypedValue value = new TypedValue();
+        view.getContext().getTheme().resolveAttribute(android.R.attr.colorBackground, value, true);
+        return value.data;
     }
 
     /** Draws a dialog centered over the screen behind it, with the usual dim. */
@@ -37,7 +55,7 @@ final class ViewCapture {
         Canvas canvas = new Canvas(bitmap);
         canvas.drawColor(0x99000000);
         View dialogView = dialog.getWindow().getDecorView();
-        Bitmap dialogBitmap = render(dialogView);
+        Bitmap dialogBitmap = draw(dialogView, Color.TRANSPARENT);
         canvas.drawBitmap(dialogBitmap,
                 (bitmap.getWidth() - dialogBitmap.getWidth()) / 2f,
                 (bitmap.getHeight() - dialogBitmap.getHeight()) / 2f,
