@@ -102,7 +102,17 @@ tasks
 | Older Android | Robolectric on API 26 and 28 | full add → rename → score flow on Android 8.0 and 9 |
 | Real device | Android 9 emulator in CI | install, launch, add a task, fail on any crash |
 
-CI runs lint, all tests, an APK build and a smoke test on a real **Android 9 emulator** on every pull request ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)). Pushing a `v*` tag runs [`release.yml`](../.github/workflows/release.yml), which builds a minified release APK and attaches it to a GitHub Release.
+CI runs lint, all tests, an APK build and a smoke test on a real **Android 9 emulator** on every pull request ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)).
+
+### Branches, versions and releases
+
+Work happens on feature branches cut from `develop`. Nobody commits to `develop` or `master` directly. The version lives in [`version.properties`](../version.properties) and is bumped only by CI, through [`scripts/bump_version.sh`](../scripts/bump_version.sh). `VERSION_CODE` goes up by one on every bump, so each APK installs over the previous one.
+
+| When | Workflow | What happens |
+|---|---|---|
+| Push to `develop` | [`develop.yml`](../.github/workflows/develop.yml) | Full CI suite → patch bump on `develop` (2.1.3 → 2.1.4) → APK published as the rolling **develop-latest** pre-release |
+| Sundays 05:00 UTC, or run by hand | [`weekly-release.yml`](../.github/workflows/weekly-release.yml) | Skipped if `develop` has no changes. Otherwise: full CI suite on the `develop` commit → `master` fast-forwarded to it → minor bump (2.1.4 → 2.2.0) and `v2.2.0` tag → release APK on the Releases page → `develop` synced back to `master` |
+| Push a `v*` tag by hand | [`release.yml`](../.github/workflows/release.yml) | Builds a minified release APK and attaches it to a GitHub Release |
 
 ## What changed from v1
 

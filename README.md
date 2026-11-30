@@ -68,7 +68,7 @@ The algorithm lives in a single pure-Java class, [`MomentumCalculator`](app/src/
 | Dependency injection | Small hand-written container ([`AppContainer`](app/src/main/java/com/adidimri/momentum/AppContainer.java)) |
 | Testing | JUnit 4, Truth, Robolectric (Room + UI rendering), `InstantTaskExecutorRule` |
 | Build | Gradle 9.6 (Kotlin DSL), AGP 9.5, version catalog, R8 minification |
-| CI/CD | GitHub Actions: lint, tests, APK and an Android 9 emulator smoke test on every PR; tagged releases publish an APK |
+| CI/CD | GitHub Actions: lint, tests, APK and an Android 9 emulator smoke test on every PR and every push to `develop`; automatic version bumps; weekly `develop` → `master` releases publish an APK |
 
 ## Architecture
 
@@ -103,6 +103,8 @@ More detail, including the data model and key design decisions, is in **[docs/AR
 ### Download
 
 Grab the latest APK from the **[Releases](https://github.com/adidimri/Calendar-Application/releases)** page and install it on any device running Android 8.0 (API 26) or newer. Every pull request is also smoke-tested on an **Android 9 emulator** in CI.
+
+Want to try what's coming next? The **develop-latest** pre-release on the same page always holds the newest build of the `develop` branch.
 
 ### Build from source
 
