@@ -7,6 +7,7 @@ import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.text.InputType;
+import android.util.TypedValue;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
@@ -121,6 +122,9 @@ public class MainActivity extends AppCompatActivity implements TaskAdapter.Liste
         Bitmap snapshot = snapshot(decor);
 
         removeStateObservers();
+        // The window background sits behind the layout (below the task list, under the system
+        // bars). The window resolves it once at creation, so repaint it from the new theme.
+        getWindow().setBackgroundDrawable(new ColorDrawable(themeColor(android.R.attr.colorBackground)));
         buildContent();
         // Light or dark status and navigation bar icons to match the new background.
         EdgeToEdge.enable(this);
@@ -128,6 +132,12 @@ public class MainActivity extends AppCompatActivity implements TaskAdapter.Liste
         if (snapshot != null) {
             crossFadeFrom(decor, snapshot);
         }
+    }
+
+    private int themeColor(int attr) {
+        TypedValue value = new TypedValue();
+        getTheme().resolveAttribute(attr, value, true);
+        return value.data;
     }
 
     private static int nightMode(Configuration config) {

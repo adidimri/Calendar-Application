@@ -5,6 +5,8 @@ import static org.robolectric.Shadows.shadowOf;
 
 import android.content.Context;
 import android.content.res.Configuration;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
 import android.os.Looper;
 import android.util.TypedValue;
 import android.view.ContextThemeWrapper;
@@ -132,8 +134,25 @@ public class DarkModeTest {
                                 com.google.android.material.R.attr.colorSurfaceContainerLow));
                 // The rebuilt screen is wired up: its toggle reflects the new mode.
                 assertThat(darkModeItem(activity).isChecked()).isTrue();
+                assertWindowBackgroundMatches(activity, true);
             });
+
+            clickDarkModeItem(scenario);
+            idle();
+            scenario.onActivity(activity -> assertWindowBackgroundMatches(activity, false));
         }
+    }
+
+    /**
+     * The window background shows below the task list and behind the system bars. The window
+     * resolves it once, so an in-place switch must repaint it or the bottom of the screen keeps
+     * the old color.
+     */
+    private static void assertWindowBackgroundMatches(MainActivity activity, boolean dark) {
+        Drawable background = activity.getWindow().getDecorView().getBackground();
+        assertThat(background).isInstanceOf(ColorDrawable.class);
+        assertThat(((ColorDrawable) background).getColor())
+                .isEqualTo(themeColor(freshThemedContext(activity, dark), android.R.attr.colorBackground));
     }
 
     @Test
