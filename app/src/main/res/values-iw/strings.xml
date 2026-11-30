@@ -1,0 +1,23 @@
+<resources>
+    <string name="app_name">לוח מומנטום</string>
+
+    <string name="default_task_name">מטלה</string>
+    <string name="add_task">הוספת מטלה</string>
+    <string name="empty_tasks">אין עדיין מטלות. לחצו על + כדי להוסיף משהו שעשיתם היום ולתת לו ציון.</string>
+    <string name="empty_future">היום הזה עוד לא הגיע. אפשר להוסיף מטלות להיום ולימים שעברו.</string>
+
+    <string name="day_stats">ציון יומי %1$s · מומנטום %2$s</string>
+
+    <string name="edit_name_title">שם המטלה</string>
+    <string name="edit_score_title">ציון (בין 10- ל-10)</string>
+    <string name="save">שמירה</string>
+    <string name="cancel">ביטול</string>
+    <string name="error_invalid_name">השם חייב להכיל בין 1 ל-40 תווים</string>
+    <string name="error_invalid_score">הציון חייב להיות מספר שלם בין 10- ל-10</string>
+
+    <string name="task_deleted">המטלה נמחקה</string>
+    <string name="undo">ביטול</string>
+
+    <string name="cd_edit_task_name">עריכת שם המטלה</string>
+    <string name="cd_edit_task_score">עריכת ציון המטלה</string>
+</resources>
