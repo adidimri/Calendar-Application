@@ -89,7 +89,7 @@ tasks
 | **Manual DI** (`AppContainer`) instead of Hilt/Dagger | One screen and two dependencies don't justify an annotation-processing framework. The container still gives tests a seam to inject an in-memory database and a fixed clock. |
 | **LiveData** rather than Kotlin Flow | The project is Java. LiveData is lifecycle-aware, integrates directly with Room, and composes with `switchMap`, `map` and `MediatorLiveData`. |
 | **Calendar widget vendored as source** | The upstream library is unmaintained, and the Hebrew weekday workaround added in v1 (`split(" ")[1]`) crashed for languages whose short weekday names are longer than three characters and have no space (e.g. French "dim."). Vendoring allowed a proper fix, with the changes marked per Apache-2.0. |
-| **Screenshots rendered by tests** | Robolectric's native graphics mode renders the real layouts to PNG on the JVM, with no emulator. README images can't go stale, and the tests also catch layout crashes in CI. |
+| **Screenshots from a real emulator, plus rendered by tests** | The README images and GIF come from the app running on an emulator with seeded data ([`scripts/capture_screenshots.sh`](../scripts/capture_screenshots.sh)), so they show exactly what a user sees, including the system bars, keyboard and menus. Robolectric's native graphics mode also renders every screen in CI, catching layout crashes without an emulator. |
 
 ## Testing strategy
 
@@ -98,7 +98,7 @@ tasks
 | Pure logic | JUnit + Truth | `MomentumCalculatorTest`: gaps, clamping, ordering |
 | ViewModel | `InstantTaskExecutorRule` + `FakeTaskRepository` | add → edit → delete → undo |
 | Database | Robolectric + in-memory Room | `SUM ... GROUP BY` ordering across a year boundary |
-| UI rendering | Robolectric `GraphicsMode.NATIVE` | English and Hebrew RTL screenshots, dialog, demo GIF frames |
+| UI rendering | Robolectric `GraphicsMode.NATIVE` | every screen in English and Hebrew RTL, light and dark, plus the dialog |
 | Older Android | Robolectric on API 26 and 28 | full add → rename → score flow on Android 8.0 and 9 |
 | Real device | Android 9 emulator in CI | install, launch, add a task, fail on any crash |
 

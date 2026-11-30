@@ -43,12 +43,12 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Renders the real app with seeded data and saves the images used in the README.
+ * Renders every screen of the real app with seeded data, in English and Hebrew, light and dark.
  *
- * <p>Run {@code ./gradlew :app:testDebugUnitTest -PrecordScreenshots} to regenerate
- * {@code docs/screenshots}.
- * A plain {@code testDebugUnitTest} run still executes these tests (catching crashes and
- * layout errors) without writing files.
+ * <p>A plain {@code testDebugUnitTest} run executes these tests (catching crashes and layout
+ * errors) without writing files. With {@code -PrecordScreenshots} the images are saved to
+ * {@code app/build/screenshots} for a quick look. The README images come from a real emulator
+ * instead: see {@code scripts/capture_screenshots.sh}.
  */
 @RunWith(AndroidJUnit4.class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -57,7 +57,7 @@ public class ScreenshotTest {
 
     /** A fixed "today" so the screenshots are reproducible. */
     private static final LocalDate TODAY = LocalDate.of(2026, 10, 22);
-    private static final String OUTPUT_DIR = "../docs/screenshots/";
+    private static final String OUTPUT_DIR = "build/screenshots/";
 
     private AppDatabase database;
 
@@ -183,11 +183,7 @@ public class ScreenshotTest {
         }
     }
 
-    /**
-     * Drives the real UI through a short story and saves one frame per step to
-     * {@code build/demo-frames}; {@code scripts/make_demo_gif.py} turns them into
-     * {@code docs/demo.gif}.
-     */
+    /** Drives the real UI through the demo story: browse days, add, rename and score a task. */
     @Test
     @Config(qualifiers = "+en-rUS")
     public void demoFlow_english() {
