@@ -5,9 +5,17 @@ on:
     branches: [master]
   pull_request:
   workflow_dispatch:
+  # Also called by develop.yml and weekly-release.yml to test a specific commit.
+  workflow_call:
+    inputs:
+      ref:
+        description: Commit to test (defaults to the triggering ref)
+        type: string
+        required: false
+        default: ''
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -21,6 +29,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
 
       - uses: actions/setup-java@v6
         with:
@@ -62,6 +72,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
 
       - uses: actions/setup-java@v6
         with:

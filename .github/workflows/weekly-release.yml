@@ -1,0 +1,115 @@
+name: Weekly release
+
+# Once a week, if develop differs from master:
+#   1. runs the full CI suite on the develop commit that will become master,
+#   2. fast-forwards master to it, bumps the minor version (2.1.4 -> 2.2.0), commits and tags v2.2.0,
+#   3. builds the release APK and publishes it on the Releases page (release.yml),
+#   4. brings develop up to date with master so both carry the released version.
+# If develop has no changes, nothing happens. Run it by hand from the Actions tab at any time.
+on:
+  schedule:
+    - cron: '0 5 * * 0' # Sundays 05:00 UTC
+  workflow_dispatch:
+
+concurrency:
+  group: weekly-release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  detect:
+    name: Check develop for changes
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.diff.outputs.changed }}
+      sha: ${{ steps.diff.outputs.sha }}
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Compare develop with master
+        id: diff
+        run: |
+          git fetch origin master develop
+
+          if git diff --quiet origin/master origin/develop; then
+            echo "develop has no changes since the last release. Nothing to do."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if ! git merge-base --is-ancestor origin/master origin/develop; then
+            echo "::error::master has commits that are not on develop. Merge master into develop, then re-run this workflow."
+            exit 1
+          fi
+
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse origin/develop)" >> "$GITHUB_OUTPUT"
+          echo "Changes to release:"
+          git log --oneline origin/master..origin/develop
+
+  checks:
+    name: Checks
+    needs: detect
+    if: needs.detect.outputs.changed == 'true'
+    uses: ./.github/workflows/ci.yml
+    with:
+      ref: ${{ needs.detect.outputs.sha }}
+
+  promote:
+    name: Promote develop to master
+    needs: [detect, checks]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    # Shared with develop.yml so two version bumps never race.
+    concurrency:
+      group: version-bump
+      cancel-in-progress: false
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: master
+          fetch-depth: 0
+
+      - name: Fast-forward master, bump minor version and tag
+        id: release
+        env:
+          SHA: ${{ needs.detect.outputs.sha }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # Release exactly the commit the checks passed on.
+          git merge --ff-only "$SHA"
+
+          VERSION="$(./scripts/bump_version.sh minor)"
+          TAG="v$VERSION"
+          git commit -am "chore(release): $TAG"
+          git tag -a "$TAG" -m "Momentum Calendar $TAG"
+          git push --atomic origin HEAD:master "$TAG"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Sync develop with master
+        run: |
+          git fetch origin develop
+          git checkout -B develop origin/develop
+          git merge --ff-only master || git merge --no-edit master
+          git push origin develop
+
+  release:
+    name: Publish release
+    needs: promote
+    permissions:
+      contents: write
+    uses: ./.github/workflows/release.yml
+    with:
+      tag: ${{ needs.promote.outputs.tag }}

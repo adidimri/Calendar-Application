@@ -1,6 +1,7 @@
 name: Release
 
-# Push a tag such as v2.0.0 to build a release APK and publish it on the Releases page.
+# Builds a release APK for a v* tag and publishes it on the Releases page.
+# Runs when a v* tag is pushed by hand, and is called by weekly-release.yml after it tags master.
 on:
   push:
     tags: ['v*']
@@ -8,6 +9,12 @@ on:
     inputs:
       tag:
         description: Existing tag to (re)publish, e.g. v2.0.0
+        required: true
+  workflow_call:
+    inputs:
+      tag:
+        description: Tag to build and publish, e.g. v2.1.0
+        type: string
         required: true
 
 permissions:
@@ -19,7 +26,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+      TAG: ${{ inputs.tag || github.ref_name }}
 
     steps:
       - uses: actions/checkout@v7
