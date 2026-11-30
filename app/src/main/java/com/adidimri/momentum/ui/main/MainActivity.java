@@ -1,14 +1,22 @@
 package com.adidimri.momentum.ui.main;
 
+import android.content.res.Configuration;
+import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.text.InputType;
+import android.util.TypedValue;
+import android.view.MenuItem;
 import android.view.View;
+import android.view.ViewGroup;
+import android.view.animation.DecelerateInterpolator;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AlertDialog;
@@ -28,7 +36,9 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.adidimri.momentum.R;
 import com.adidimri.momentum.data.local.Task;
 import com.adidimri.momentum.domain.TaskRules;
+import com.adidimri.momentum.ui.theme.ThemeSettings;
 import com.adidimri.momentum.util.DateConversions;
+import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.snackbar.Snackbar;
@@ -55,6 +65,8 @@ import java.util.Objects;
  */
 public class MainActivity extends AppCompatActivity implements TaskAdapter.Listener {
 
+    private static final long THEME_FADE_MILLIS = 300;
+
     private MainViewModel viewModel;
 
     private CustomCalendarView calendarView;
@@ -67,22 +79,107 @@ public class MainActivity extends AppCompatActivity implements TaskAdapter.Liste
     private final MomentumDayDecorator momentumDecorator = new MomentumDayDecorator();
     private TaskAdapter adapter;
 
+    /** The night bit of the configuration the views were last built with. */
+    private int builtNightMode;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         EdgeToEdge.enable(this);
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_main);
 
         viewModel = new ViewModelProvider(
                 this,
                 ViewModelProvider.Factory.from((ViewModelInitializer<?>) MainViewModel.INITIALIZER)
         ).get(MainViewModel.class);
 
+        buildContent();
+    }
+
+    /** Inflates the screen with the current theme and connects it to the ViewModel. */
+    private void buildContent() {
+        builtNightMode = nightMode(getResources().getConfiguration());
+        setContentView(R.layout.activity_main);
         bindViews();
+        setUpToolbarMenu();
         applyWindowInsets();
         setUpCalendar();
         setUpTaskList();
         observeState();
+    }
+
+    /**
+     * Light/dark switches arrive here instead of recreating the activity (the manifest declares
+     * {@code configChanges="uiMode"}). Recreating would blank the screen for a moment; instead the
+     * views are rebuilt in place under a snapshot of the old screen, which then fades out.
+     */
+    @Override
+    public void onConfigurationChanged(@NonNull Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        if (nightMode(newConfig) == builtNightMode) {
+            return;
+        }
+        ViewGroup decor = (ViewGroup) getWindow().getDecorView();
+        Bitmap snapshot = snapshot(decor);
+
+        removeStateObservers();
+        // The window background sits behind the layout (below the task list, under the system
+        // bars). The window resolves it once at creation, so repaint it from the new theme.
+        getWindow().setBackgroundDrawable(new ColorDrawable(themeColor(android.R.attr.colorBackground)));
+        buildContent();
+        // Light or dark status and navigation bar icons to match the new background.
+        EdgeToEdge.enable(this);
+
+        if (snapshot != null) {
+            crossFadeFrom(decor, snapshot);
+        }
+    }
+
+    private int themeColor(int attr) {
+        TypedValue value = new TypedValue();
+        getTheme().resolveAttribute(attr, value, true);
+        return value.data;
+    }
+
+    private static int nightMode(Configuration config) {
+        return config.uiMode & Configuration.UI_MODE_NIGHT_MASK;
+    }
+
+    @Nullable
+    private static Bitmap snapshot(View view) {
+        if (view.getWidth() == 0 || view.getHeight() == 0) {
+            return null;
+        }
+        Bitmap bitmap = Bitmap.createBitmap(view.getWidth(), view.getHeight(), Bitmap.Config.ARGB_8888);
+        view.draw(new Canvas(bitmap));
+        return bitmap;
+    }
+
+    /** Lays the old screen over the new one and fades it out. */
+    private void crossFadeFrom(ViewGroup decor, Bitmap snapshot) {
+        ImageView overlay = new ImageView(this);
+        overlay.setImageBitmap(snapshot);
+        overlay.setScaleType(ImageView.ScaleType.MATRIX);
+        overlay.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        // Swallow touches while the fade runs.
+        overlay.setClickable(true);
+        decor.addView(overlay, new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        overlay.animate()
+                .alpha(0f)
+                .setDuration(THEME_FADE_MILLIS)
+                .setInterpolator(new DecelerateInterpolator())
+                .withEndAction(() -> {
+                    decor.removeView(overlay);
+                    snapshot.recycle();
+                });
+    }
+
+    private void removeStateObservers() {
+        viewModel.getTasks().removeObservers(this);
+        viewModel.getMomentum().removeObservers(this);
+        viewModel.getSelectedDate().removeObservers(this);
+        viewModel.getCanAddTasks().removeObservers(this);
+        viewModel.getSummary().removeObservers(this);
     }
 
     private void bindViews() {
@@ -93,6 +190,23 @@ public class MainActivity extends AppCompatActivity implements TaskAdapter.Liste
         dayStatsLabel = findViewById(R.id.day_stats);
         addButton = findViewById(R.id.fab_add_task);
         addButton.setOnClickListener(v -> viewModel.addTask(getString(R.string.default_task_name)));
+    }
+
+    /** The overflow (three dots) menu: its "Dark mode" item switches between light and dark. */
+    private void setUpToolbarMenu() {
+        MaterialToolbar toolbar = findViewById(R.id.toolbar);
+        MenuItem darkMode = toolbar.getMenu().findItem(R.id.action_dark_mode);
+        darkMode.setChecked(ThemeSettings.isDarkModeActive(this));
+        toolbar.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == R.id.action_dark_mode) {
+                boolean dark = !item.isChecked();
+                item.setChecked(dark);
+                // Applies app-wide; this screen then cross-fades in onConfigurationChanged.
+                ThemeSettings.setDarkMode(this, dark);
+                return true;
+            }
+            return false;
+        });
     }
 
     private void applyWindowInsets() {
@@ -107,6 +221,8 @@ public class MainActivity extends AppCompatActivity implements TaskAdapter.Liste
             addButton.setTranslationY(-bars.bottom);
             return WindowInsetsCompat.CONSUMED;
         });
+        // When the content is rebuilt for a light/dark switch, the new views need the insets too.
+        ViewCompat.requestApplyInsets(findViewById(R.id.root));
     }
 
     private void setUpCalendar() {

@@ -7,6 +7,7 @@ import androidx.annotation.VisibleForTesting;
 
 import com.adidimri.momentum.data.local.AppDatabase;
 import com.adidimri.momentum.data.repository.RoomTaskRepository;
+import com.adidimri.momentum.ui.theme.ThemeSettings;
 
 import java.time.Clock;
 import java.util.concurrent.Executors;
@@ -14,6 +15,12 @@ import java.util.concurrent.Executors;
 public class MomentumApp extends Application {
 
     private AppContainer container;
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        ThemeSettings.applySavedMode(this);
+    }
 
     @NonNull
     public synchronized AppContainer getContainer() {

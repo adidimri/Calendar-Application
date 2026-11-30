@@ -16,6 +16,7 @@
         android:theme="@style/Theme.Momentum">
         <activity
             android:name=".ui.main.MainActivity"
+            android:configChanges="uiMode"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

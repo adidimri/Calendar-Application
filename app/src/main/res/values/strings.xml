@@ -18,6 +18,8 @@
     <string name="task_deleted">Task deleted</string>
     <string name="undo">Undo</string>
 
+    <string name="dark_mode">Dark mode</string>
+
     <string name="cd_edit_task_name">Edit task name</string>
     <string name="cd_edit_task_score">Edit task score</string>
 </resources>

@@ -16,8 +16,11 @@
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@color/brand_blue"
+            android:background="@color/toolbar_background"
             android:minHeight="?attr/actionBarSize"
+            android:theme="@style/ThemeOverlay.Momentum.Toolbar"
+            app:menu="@menu/menu_main"
+            app:popupTheme="@style/ThemeOverlay.Momentum.ToolbarPopup"
             app:title="@string/app_name"
             app:titleTextColor="@android:color/white" />
 
@@ -25,17 +28,17 @@
             android:id="@+id/calendar_view"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@color/off_white"
-            app:calendarBackgroundColor="@color/off_white"
-            app:calendarTitleTextColor="@color/black"
-            app:currentDayOfMonthColor="@color/brand_blue"
-            app:dayOfMonthTextColor="@color/black"
-            app:dayOfWeekTextColor="@color/black"
-            app:disabledDayBackgroundColor="@color/off_white"
-            app:disabledDayTextColor="@color/grey"
+            android:background="@color/calendar_background"
+            app:calendarBackgroundColor="@color/calendar_background"
+            app:calendarTitleTextColor="@color/text_primary"
+            app:currentDayOfMonthColor="@color/primary"
+            app:dayOfMonthTextColor="@color/text_primary"
+            app:dayOfWeekTextColor="@color/text_primary"
+            app:disabledDayBackgroundColor="@color/calendar_background"
+            app:disabledDayTextColor="@color/text_secondary"
             app:selectedDayBackgroundColor="@color/brand_blue"
-            app:titleLayoutBackgroundColor="@color/white"
-            app:weekLayoutBackgroundColor="@color/white" />
+            app:titleLayoutBackgroundColor="@color/calendar_header_background"
+            app:weekLayoutBackgroundColor="@color/calendar_header_background" />
 
         <LinearLayout
             android:id="@+id/summary"
@@ -52,7 +55,7 @@
                 android:layout_height="wrap_content"
                 android:textAlignment="viewStart"
                 android:textAppearance="?attr/textAppearanceTitleMedium"
-                android:textColor="@color/black"
+                android:textColor="@color/text_primary"
                 tools:text="Friday, November 20" />
 
             <TextView
@@ -62,7 +65,7 @@
                 android:layout_marginTop="2dp"
                 android:textAlignment="viewStart"
                 android:textAppearance="?attr/textAppearanceBodyMedium"
-                android:textColor="@color/grey"
+                android:textColor="@color/text_secondary"
                 tools:text="Day score +5 · Momentum +7" />
         </LinearLayout>
 
@@ -88,7 +91,7 @@
                 android:gravity="center"
                 android:paddingHorizontal="32dp"
                 android:textAppearance="?attr/textAppearanceBodyMedium"
-                android:textColor="@color/grey"
+                android:textColor="@color/text_secondary"
                 android:visibility="gone"
                 tools:text="@string/empty_tasks"
                 tools:visibility="visible" />

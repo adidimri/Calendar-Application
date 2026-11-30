@@ -18,6 +18,8 @@
     <string name="task_deleted">המטלה נמחקה</string>
     <string name="undo">ביטול</string>
 
+    <string name="dark_mode">מצב כהה</string>
+
     <string name="cd_edit_task_name">עריכת שם המטלה</string>
     <string name="cd_edit_task_score">עריכת ציון המטלה</string>
 </resources>
