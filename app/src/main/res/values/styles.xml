@@ -1,11 +1,26 @@
-<resources>
-    <style name="Theme.Momentum" parent="Theme.Material3.Light.NoActionBar">
-        <item name="colorPrimary">@color/brand_blue</item>
-        <item name="colorOnPrimary">@color/white</item>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- DayNight: values-night/colors.xml supplies the dark palette. -->
+    <style name="Theme.Momentum" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/primary</item>
+        <item name="colorOnPrimary">@color/on_primary</item>
         <item name="colorPrimaryContainer">@color/brand_blue</item>
         <item name="colorSecondary">@color/brand_blue_dark</item>
-        <item name="android:colorBackground">@color/bg_color</item>
-        <item name="colorSurface">@color/white</item>
+        <item name="android:colorBackground">@color/screen_background</item>
+        <item name="colorSurface">@color/surface</item>
+        <item name="colorOnSurface">@color/text_primary</item>
         <item name="android:windowLightStatusBar">false</item>
+        <!-- The app draws its own dark theme; don't let the system invert the light one. -->
+        <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
+    </style>
+
+    <!-- White overflow (three dots) icon on the blue toolbar, in both modes. -->
+    <style name="ThemeOverlay.Momentum.Toolbar" parent="">
+        <item name="colorControlNormal">@color/white</item>
+    </style>
+
+    <!-- The overflow menu is built from the toolbar's context: undo the white tint there so
+         its checkbox stays visible on the menu's light or dark surface. -->
+    <style name="ThemeOverlay.Momentum.ToolbarPopup" parent="">
+        <item name="colorControlNormal">@color/text_secondary</item>
     </style>
 </resources>

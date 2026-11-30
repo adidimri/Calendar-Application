@@ -96,6 +96,41 @@ public class ScreenshotTest {
     }
 
     @Test
+    @Config(qualifiers = "+en-rUS-night")
+    public void mainScreen_english_dark() {
+        seed(false);
+        try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
+            idle();
+            scenario.onActivity(activity -> ViewCapture.save(ViewCapture.render(activity.findViewById(R.id.root)), OUTPUT_DIR + "main_en_dark.png"));
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "+iw-rIL-ldrtl-night")
+    public void mainScreen_hebrew_dark() {
+        seed(true);
+        try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
+            idle();
+            scenario.onActivity(activity -> ViewCapture.save(ViewCapture.render(activity.findViewById(R.id.root)), OUTPUT_DIR + "main_he_dark.png"));
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "+en-rUS-night")
+    public void editScoreDialog_english_dark() {
+        seed(false);
+        try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
+            idle();
+            scenario.onActivity(activity -> activity.findViewById(R.id.task_list)
+                    .findViewById(R.id.task_score).performClick());
+            idle();
+            scenario.onActivity(activity -> ViewCapture.save(
+                    ViewCapture.renderWithDialog(activity.findViewById(R.id.root), ShadowDialog.getLatestDialog()),
+                    OUTPUT_DIR + "edit_score_en_dark.png"));
+        }
+    }
+
+    @Test
     @Config(qualifiers = "+en-rUS")
     public void editScoreDialog_english() {
         seed(false);

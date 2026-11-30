@@ -5,6 +5,7 @@ import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.text.InputType;
+import android.view.MenuItem;
 import android.view.View;
 import android.widget.TextView;
 
@@ -28,7 +29,9 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.adidimri.momentum.R;
 import com.adidimri.momentum.data.local.Task;
 import com.adidimri.momentum.domain.TaskRules;
+import com.adidimri.momentum.ui.theme.ThemeSettings;
 import com.adidimri.momentum.util.DateConversions;
+import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.snackbar.Snackbar;
@@ -79,6 +82,7 @@ public class MainActivity extends AppCompatActivity implements TaskAdapter.Liste
         ).get(MainViewModel.class);
 
         bindViews();
+        setUpToolbarMenu();
         applyWindowInsets();
         setUpCalendar();
         setUpTaskList();
@@ -93,6 +97,23 @@ public class MainActivity extends AppCompatActivity implements TaskAdapter.Liste
         dayStatsLabel = findViewById(R.id.day_stats);
         addButton = findViewById(R.id.fab_add_task);
         addButton.setOnClickListener(v -> viewModel.addTask(getString(R.string.default_task_name)));
+    }
+
+    /** The overflow (three dots) menu: its "Dark mode" item switches between light and dark. */
+    private void setUpToolbarMenu() {
+        MaterialToolbar toolbar = findViewById(R.id.toolbar);
+        MenuItem darkMode = toolbar.getMenu().findItem(R.id.action_dark_mode);
+        darkMode.setChecked(ThemeSettings.isDarkModeActive(this));
+        toolbar.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == R.id.action_dark_mode) {
+                boolean dark = !item.isChecked();
+                item.setChecked(dark);
+                // Recreates this activity in the new mode; the ViewModel keeps the selected day.
+                ThemeSettings.setDarkMode(this, dark);
+                return true;
+            }
+            return false;
+        });
     }
 
     private void applyWindowInsets() {

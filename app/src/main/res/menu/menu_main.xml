@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <!-- showAsAction="never" puts it in the overflow (three dots) menu, at the toolbar's end:
+         the right edge in left-to-right languages and the left edge in Hebrew. -->
+    <item
+        android:id="@+id/action_dark_mode"
+        android:checkable="true"
+        android:title="@string/dark_mode"
+        app:showAsAction="never" />
+</menu>

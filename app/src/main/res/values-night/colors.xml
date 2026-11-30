@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark mode versions of the theme roles in values/colors.xml. -->
+    <color name="primary">#4FC3F7</color>
+    <color name="on_primary">#00344A</color>
+    <color name="toolbar_background">#0D3449</color>
+    <color name="screen_background">#0F1417</color>
+    <color name="surface">#1C2328</color>
+    <color name="calendar_background">#161C20</color>
+    <color name="calendar_header_background">#1C2328</color>
+    <color name="text_primary">#E3E7EA</color>
+    <color name="text_secondary">#9BA6AD</color>
+
+    <color name="score_neutral">#607D8B</color>
+</resources>
